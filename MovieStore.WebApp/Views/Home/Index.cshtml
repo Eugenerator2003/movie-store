@@ -82,3 +82,33 @@
         }
     </tbody>
 </table>
+
+@if (Model.IsTableView)
+{
+    <div class="d-flex flex-row gap-1 justify-content-center">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index"
+            asp-route-page="@(Model.Page - 1)"
+            asp-route-PageSize="@Model.PageSize"
+            asp-route-seed="@Model.Seed"
+            asp-route-likes="@Model.Likes"
+            asp-route-reviews="@Model.Reviews"
+            asp-route-locale="@Model.Locale"
+            asp-route-isTableView="@Model.IsTableView"
+            class="btn btn-primary">@(Model.Page - 1)</a>
+        }
+        <div class="btn btn-secondary">
+            @Model.Page
+        </div>
+        <a asp-action="Index"
+        asp-route-page="@(Model.Page + 1)"
+        asp-route-PageSize="@Model.PageSize"
+        asp-route-seed="@Model.Seed"
+        asp-route-likes="@Model.Likes"
+        asp-route-reviews="@Model.Reviews"
+        asp-route-locale="@Model.Locale"
+        asp-route-isTableView="@Model.IsTableView"
+        class="btn btn-primary">@(Model.Page + 1)</a>
+    </div>
+}

@@ -1,3 +1,7 @@
+using MovieStore.WebApp.Services;
+using MovieStore.WebApp.Services.Contexts;
+using MovieStore.WebApp.Services.Generators;
+
 namespace MovieStore.WebApp
 {
     public class Program
@@ -8,6 +12,12 @@ namespace MovieStore.WebApp
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddScoped<MovieService>();
+            builder.Services.AddScoped<AudiovisualWorkGenerator, AudiovisualWorkGenerator>();
+            builder.Services.AddScoped<AudiovisualWorkContext>(s =>
+            {
+                return new AudiovisualWorkContext() { Locale = "en" };
+            });
 
             var app = builder.Build();
 

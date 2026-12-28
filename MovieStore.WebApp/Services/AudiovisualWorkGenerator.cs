@@ -1,0 +1,56 @@
+﻿using MovieStore.WebApp.Models;
+using MovieStore.WebApp.Services.Contexts;
+
+namespace MovieStore.WebApp.Services
+{
+    public class AudiovisualWorkGenerator : BaseGenerator<AudiovisualWork>
+    {
+        private readonly AudiovisualWorkContext context;
+        private readonly SummaryGenerator summaryGenerator;
+        private readonly SingleWorkInformationGenerator workGenerator;
+        private readonly SeasonGenerator seasonGenerator;
+
+        public AudiovisualWorkGenerator(AudiovisualWorkContext context, int seed = 1) : base(context.Locale, seed)
+        {
+            this.context = context;
+            summaryGenerator = new SummaryGenerator(context.Locale, context.SummaryContext);
+            workGenerator = new SingleWorkInformationGenerator(context.Locale, context.SingleWorkContext);
+            seasonGenerator = new SeasonGenerator(context.Locale, context.SingleWorkContext, context.SeriesContext, context.YearContext);
+        }
+
+        public override AudiovisualWork Next()
+        {
+            bool isMovie = faker.Random.Bool();
+            summaryGenerator.Seed = faker.Random.Int();
+            AudiovisualWork work = isMovie ? GenerateMovie() : GenerateSeries();
+            return work;
+        }
+
+        private Movie GenerateMovie()
+        {
+            workGenerator.Seed = faker.Random.Int();
+            return new Movie()
+            {
+                Summary = summaryGenerator.Next(),
+                WorkInformation = workGenerator.Next(),
+                Year = faker.Random.Int(context.YearContext.YearMin, context.YearContext.YearMax)
+            };
+        }
+
+        private Series GenerateSeries()
+        {
+            seasonGenerator.Seed = faker.Random.Int();
+            var count = faker.Random.Int(context.SeriesContext.SeasonsMin, context.SeriesContext.SeasonsMax);
+            var seasons = new Season[count];
+            for(int i = 0; i < count; i++)
+            {
+                seasons[i] = seasonGenerator.Next();
+            }
+            return new Series()
+            {
+                Summary = summaryGenerator.Next(),
+                Seasons = seasons
+            };
+        }
+    }
+}

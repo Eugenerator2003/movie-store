@@ -20,7 +20,7 @@ namespace MovieStore.WebApp.Services
                 Country = faker.Address.Country(),
                 Genre = faker.Random.ArrayElement(Enum.GetValues<Genre>()),
                 Rating = faker.Random.ArrayElement(context.Ratings),
-                Title = string.Join(" ", faker.Random.WordsArray(context.TitleWordsMin, context.TitleWordsMax)),
+                Title = faker.GetTitle(context.TitleWordsMin, context.TitleWordsMax)
             };
             return summary;
         }

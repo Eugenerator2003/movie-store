@@ -2,8 +2,6 @@
 {
     public class Summary
     {
-        public int Index { get; set; }
-
         public string Country { get; set; } = string.Empty;
 
         public Genre Genre { get; set; }

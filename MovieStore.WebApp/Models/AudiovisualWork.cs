@@ -2,5 +2,6 @@
 {
     public abstract class AudiovisualWork
     {
+        public int Index { get; set; }
     }
 }

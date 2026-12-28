@@ -1,0 +1,22 @@
+﻿@model Movie
+
+@{
+}
+
+<tr>
+    <td>
+        @Model.Index
+    </td>
+    <td>
+        @Model.Summary.Title
+    </td>
+    <td>
+        @string.Join(" ", Model.WorkInformation.Actors)
+    </td>
+    <td>
+        @Model.Year
+    </td>
+    <td>
+        @Model.Summary.Genre
+    </td>
+</tr>

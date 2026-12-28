@@ -1,4 +1,4 @@
-namespace MovieStore.WebApp.Models
+namespace MovieStore.WebApp.ViewModels
 {
     public class ErrorViewModel
     {

@@ -1,14 +1,30 @@
 using Microsoft.AspNetCore.Mvc;
 using MovieStore.WebApp.Models;
+using MovieStore.WebApp.Services;
+using MovieStore.WebApp.Services.Generators;
+using MovieStore.WebApp.ViewModels;
 using System.Diagnostics;
 
 namespace MovieStore.WebApp.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly MovieService service;
+
+        public HomeController(MovieService service)
         {
-            return View();
+            this.service = service;
+        }
+
+        public IActionResult Index(IndexViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                model = new IndexViewModel();
+            }
+            var works = service.GetTitles(model.Seed, model.Page, model.PageSize);
+            ViewData["Works"] = works;
+            return View(model);
         }
 
         public IActionResult Privacy()

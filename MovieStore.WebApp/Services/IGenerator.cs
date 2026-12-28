@@ -1,6 +1,6 @@
 ﻿namespace MovieStore.WebApp.Services
 {
-    public interface Generator<T>
+    public interface IGenerator<T>
     {
         int Seed { get; set; }
 

@@ -20,7 +20,7 @@ namespace MovieStore.WebApp.Services.Generators
 
         public override AudiovisualWork Next()
         {
-            bool isMovie = faker.Random.Bool();
+            bool isMovie = faker.Random.Bool(context.MovieProbability);
             summaryGenerator.Seed = faker.Random.Int();
             AudiovisualWork work = isMovie ? GenerateMovie() : GenerateSeries();
             return work;

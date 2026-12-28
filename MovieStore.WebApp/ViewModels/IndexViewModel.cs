@@ -1,4 +1,7 @@
-﻿namespace MovieStore.WebApp.ViewModels
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.DataAnnotations;
+
+namespace MovieStore.WebApp.ViewModels
 {
     public class IndexViewModel
     {
@@ -8,12 +11,20 @@
 
         public long Seed { get; set; } = 123456789;
 
+        [Range(0.0, 10.0)]
         public float Likes { get; set; } = 5.0f;
 
+        [Range(0.0, 10.0)]
         public float Reviews { get; set; } = 5.0f;
 
-        public string Locale { get; set; } = string.Empty;
+        public string Locale { get; set; } = "en";
 
         public bool IsTableView { get; set; } = true;
+
+        public List<SelectListItem> AvailableLocales { get; } = new()
+        {
+            new SelectListItem("English", "en"),
+            new SelectListItem("French", "fr")
+        };
     }
 }

@@ -15,7 +15,6 @@
         public override bool Equals(object? obj)
         {
             return obj is Summary information &&
-                   Index == information.Index &&
                    Country == information.Country &&
                    Genre == information.Genre &&
                    Title == information.Title &&
@@ -25,7 +24,7 @@
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Index, Country, Genre, Title, Slogan, Rating);
+            return HashCode.Combine(Country, Genre, Title, Slogan, Rating);
         }
     }
 }

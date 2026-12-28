@@ -2,7 +2,7 @@
 
 namespace MovieStore.WebApp.Models
 {
-    public class Movie
+    public class Movie : AudiovisualWork
     {
         public Summary Summary { get; set; } = new Summary();
 

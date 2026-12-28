@@ -14,24 +14,21 @@ namespace MovieStore.WebApp.Services
             }
         }
 
-        protected readonly Faker<T> faker;
+        protected readonly Faker faker;
 
         private int seed;
 
         public BaseGenerator(string locale, int seed = 1)
         {
-            faker = new Faker<T>(locale);
+            faker = new Faker(locale);
             SetSeed(seed);
-            SetGenerationRules();
         }
 
         public abstract T Next();
 
-        protected abstract void SetGenerationRules();
-
         private void SetSeed(int value)
         {
-            faker.UseSeed(value);
+            faker.Random = new Randomizer(value);
             seed = value;
         }
     }

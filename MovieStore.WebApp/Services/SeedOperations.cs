@@ -18,7 +18,7 @@ namespace MovieStore.WebApp.Services
         {
             var bytes = new byte[bytes1.Length + bytes2.Length];
             Buffer.BlockCopy(bytes1, 0, bytes, 0, bytes1.Length);
-            Buffer.BlockCopy(bytes2, bytes1.Length, bytes, 0, bytes2.Length);
+            Buffer.BlockCopy(bytes2, 0, bytes, bytes1.Length, bytes2.Length);
             return BitConverter.ToInt32(SHA256.HashData(bytes));
         }
     }

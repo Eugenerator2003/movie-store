@@ -4,20 +4,20 @@ namespace MovieStore.WebApp.Models
 {
     public class Series : AudiovisualWork
     {
-        public Summary Information { get; set; } = new Summary();
+        public Summary Summary { get; set; } = new Summary();
 
         public Season[] Seasons { get; set; } = Array.Empty<Season>();
 
         public override bool Equals(object? obj)
         {
             return obj is Series series &&
-                   EqualityComparer<Summary>.Default.Equals(Information, series.Information) &&
+                   EqualityComparer<Summary>.Default.Equals(Summary, series.Summary) &&
                    EqualityComparer<Season[]>.Default.Equals(Seasons, series.Seasons);
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Information, Seasons);
+            return HashCode.Combine(Summary, Seasons);
         }
     }
 }

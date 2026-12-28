@@ -1,4 +1,4 @@
-﻿namespace MovieStore.WebApp.Services
+﻿namespace MovieStore.WebApp.Services.Generators
 {
     public interface IGenerator<T>
     {

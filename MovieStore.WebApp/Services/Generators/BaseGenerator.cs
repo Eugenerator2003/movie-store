@@ -1,7 +1,7 @@
 ﻿using Bogus;
 using Bogus.Bson;
 
-namespace MovieStore.WebApp.Services
+namespace MovieStore.WebApp.Services.Generators
 {
     public abstract class BaseGenerator<T> : IGenerator<T> where T : class
     {

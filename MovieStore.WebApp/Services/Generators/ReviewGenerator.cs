@@ -1,6 +1,6 @@
 ﻿using MovieStore.WebApp.Models.Details;
 
-namespace MovieStore.WebApp.Services
+namespace MovieStore.WebApp.Services.Generators
 {
     public class ReviewGenerator : BaseGenerator<Review>
     {

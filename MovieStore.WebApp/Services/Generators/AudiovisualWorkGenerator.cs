@@ -1,7 +1,7 @@
 ﻿using MovieStore.WebApp.Models;
 using MovieStore.WebApp.Services.Contexts;
 
-namespace MovieStore.WebApp.Services
+namespace MovieStore.WebApp.Services.Generators
 {
     public class AudiovisualWorkGenerator : BaseGenerator<AudiovisualWork>
     {

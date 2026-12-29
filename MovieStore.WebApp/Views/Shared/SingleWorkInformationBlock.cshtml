@@ -1,0 +1,19 @@
+﻿@model SingleWorkInformation
+<div class="production-information table-information-block">
+    <div class="text-secondary"><span class="fw-bolder">Director:</span> @Model.Director</div>
+    <div class="text-secondary"><span class="fw-bolder">Stars:</span> @StringProccessing.ConcatWithSeparator(Model.Actors, ", ")</div>
+</div>
+<div class="reviews-information table-information-block">
+    <h5 class="fw-bold mb-1">Reviews</h5>
+    <div class="reviews">
+        @foreach (var r in Model.Reviews)
+        {
+            <div class="review">
+                <div class="fw-bold">@r.Author</div>
+                <div class="text-secondary">@r.Text</div>
+            </div>
+        }
+    </div>
+</div>
+
+

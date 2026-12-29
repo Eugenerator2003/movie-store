@@ -28,28 +28,10 @@
                 </div>
                 <div class="table-movie-information">
                     <div class="common-information table-information-block">
-                        <h4 class="fw-bold">@Model.Summary.Title</h4>
-                        <div class="text-secondary">@Model.Summary.Genre, @Model.Year, @Model.Summary.Country</div>
-                        <div class="text-secondary fst-italic">"@Model.Summary.Slogan"</div>
-                        <div class="">@Model.WorkInformation.Duration min.</div>
-                        <div class="fw-bold">@(Model.Summary.Rating)+</div>
+                        <partial name="CommonInformationBlock" model="Model.Summary" />
+                        <div class="text-secondary">@Model.Year</div>
                     </div>
-                    <div class="production-information table-information-block">
-                        <div class="text-secondary"><span class="fw-bolder">Director:</span> @Model.WorkInformation.Director</div>
-                        <div class="text-secondary"><span class="fw-bolder">Stars:</span> @StringProccessing.ConcatWithSeparator(Model.WorkInformation.Actors, ", ")</div>
-                    </div>
-                    <div class="reviews-information table-information-block">
-                        <h5 class="fw-bold mb-1">Reviews</h5>
-                        <div class="reviews">
-                            @foreach (var r in Model.WorkInformation.Reviews)
-                            {
-                                <div class="review">
-                                    <div class="fw-bold">@r.Author</div>
-                                    <div class="text-secondary">@r.Text</div>
-                                </div>
-                            }
-                        </div>
-                    </div>
+                    <partial name="SingleWorkInformationBlock" model="Model.WorkInformation"></partial>
                 </div>
             </div>
         </div>

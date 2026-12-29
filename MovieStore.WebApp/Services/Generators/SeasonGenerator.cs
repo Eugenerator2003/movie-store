@@ -25,7 +25,7 @@ namespace MovieStore.WebApp.Services.Generators
             var episodes = new Episode[episodesCount];
             for(int i = 0; i < episodesCount; i++)
             {
-                var episode = new Episode()
+                episodes[i] = new Episode()
                 {
                     Title = faker.GetTitle(seriesContext.TitleWordsMin, seriesContext.TitleWordsMax),
                     Information = workGenerator.Next()

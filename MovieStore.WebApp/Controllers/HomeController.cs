@@ -22,7 +22,16 @@ namespace MovieStore.WebApp.Controllers
             {
                 model = new IndexViewModel();
             }
-            var works = service.GetTitles(model.Seed, model.Page, model.PageSize);
+            var parameter = new GetTitlesParameter()
+            {
+                Likes = model.Likes,
+                Locale = model.Locale,
+                Reviews = model.Reviews,
+                Page = model.Page,
+                Seed = model.Seed,
+                PageSize = model.PageSize,
+            };
+            var works = service.GetTitles(parameter);
             ViewData["Works"] = works;
             return View(model);
         }

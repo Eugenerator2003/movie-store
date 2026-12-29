@@ -1,24 +1,30 @@
 ﻿using MovieStore.WebApp.Models;
+using MovieStore.WebApp.Services.Contexts;
 using MovieStore.WebApp.Services.Generators;
 
 namespace MovieStore.WebApp.Services
 {
     public class MovieService
     {
-        private readonly AudiovisualWorkGenerator generator;
-
-        public MovieService(AudiovisualWorkGenerator generator)
+        public MovieService()
         {
-            this.generator = generator;
+        
         }
 
-        public List<AudiovisualWork> GetTitles(long seed, int page, int pageSize)
+        public List<AudiovisualWork> GetTitles(GetTitlesParameter param)
         {
-            var titles = new List<AudiovisualWork>();
-            for(int i = 0; i < pageSize; i++)
+            var context = new AudiovisualWorkContext()
             {
-                var offset = (page - 1) * pageSize + i;
-                var localSeed = SeedOperations.Combine(seed, offset);
+                Locale = param.Locale,
+            };
+            context.SingleWorkContext.Reviews = param.Reviews;
+            context.SingleWorkContext.Likes = param.Likes;
+            var generator = new AudiovisualWorkGenerator(context);
+            var titles = new List<AudiovisualWork>();
+            for(int i = 0; i < param.PageSize; i++)
+            {
+                var offset = (param.Page - 1) * param.PageSize + i;
+                var localSeed = SeedOperations.Combine(param.Seed, offset);
                 generator.Seed = localSeed;
                 var title = generator.Next();
                 title.Index = offset + 1;

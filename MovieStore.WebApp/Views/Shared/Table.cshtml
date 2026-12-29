@@ -39,6 +39,7 @@
 <div class="d-flex flex-row gap-1 justify-content-center"
      hx-boost="true"
      hx-target="#movie-container"
+     hx-swap="innerHTML show:none"
      hx-push-url="true">
     @if (Model.Page > 1)
     {
@@ -50,7 +51,8 @@
            asp-route-reviews="@Model.Reviews"
            asp-route-locale="@Model.Locale"
            asp-route-isTableView="@Model.IsTableView"
-           class="btn btn-primary">@(Model.Page - 1)</a>
+           class="btn btn-primary"
+           onclick="moveToHeader()">@(Model.Page - 1)</a>
     }
     <div class="btn btn-secondary">
         @Model.Page
@@ -63,5 +65,12 @@
        asp-route-reviews="@Model.Reviews"
        asp-route-locale="@Model.Locale"
        asp-route-isTableView="@Model.IsTableView"
-       class="btn btn-primary">@(Model.Page + 1)</a>
+       class="btn btn-primary"
+       onclick="moveToHeader()">@(Model.Page + 1)</a>
 </div>
+
+<script>
+    function moveToHeader() {
+        document.getElementById("header")?.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>

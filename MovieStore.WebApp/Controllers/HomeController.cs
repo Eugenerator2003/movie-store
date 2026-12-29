@@ -33,6 +33,13 @@ namespace MovieStore.WebApp.Controllers
             };
             var works = service.GetTitles(parameter);
             ViewData["Works"] = works;
+            if (Request.Headers.ContainsKey("HX-Request"))
+            {
+                if (model.IsTableView)
+                {
+                    return PartialView("Table", model);
+                }
+            }
             return View(model);
         }
 

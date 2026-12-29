@@ -1,0 +1,67 @@
+﻿@{
+    var works = (List<AudiovisualWork>)ViewData["Works"]!;
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                #
+            </th>
+            <th>
+                Title
+            </th>
+            <th>
+                Actors
+            </th>
+            <th>
+                Year
+            </th>
+            <th>
+                Genre
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var t in works)
+        {
+            if (t is Movie)
+            {
+                <partial name="TableMovie" model="t" />
+            }
+            else
+            {
+                <partial name="TableSeries" model="t" />
+            }
+        }
+    </tbody>
+</table>
+<div class="d-flex flex-row gap-1 justify-content-center"
+     hx-boost="true"
+     hx-target="#movie-container"
+     hx-push-url="true">
+    @if (Model.Page > 1)
+    {
+        <a asp-action="Index"
+           asp-route-page="@(Model.Page - 1)"
+           asp-route-PageSize="@Model.PageSize"
+           asp-route-seed="@Model.Seed"
+           asp-route-likes="@Model.Likes"
+           asp-route-reviews="@Model.Reviews"
+           asp-route-locale="@Model.Locale"
+           asp-route-isTableView="@Model.IsTableView"
+           class="btn btn-primary">@(Model.Page - 1)</a>
+    }
+    <div class="btn btn-secondary">
+        @Model.Page
+    </div>
+    <a asp-action="Index"
+       asp-route-page="@(Model.Page + 1)"
+       asp-route-PageSize="@Model.PageSize"
+       asp-route-seed="@Model.Seed"
+       asp-route-likes="@Model.Likes"
+       asp-route-reviews="@Model.Reviews"
+       asp-route-locale="@Model.Locale"
+       asp-route-isTableView="@Model.IsTableView"
+       class="btn btn-primary">@(Model.Page + 1)</a>
+</div>

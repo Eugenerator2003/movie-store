@@ -4,7 +4,7 @@
 }
 
 <tr>
-    <td data-bs-toggle="collapse" data-bs-target="#tableMovieCollapse{@Model.Index}" role="button">
+    <td data-bs-toggle="collapse" data-bs-target="#tableMovieCollapse@(Model.Index)" role="button">
         @Model.Index
     </td>
     <td>
@@ -22,7 +22,7 @@
 </tr>
 <tr>
     <td colspan="5" style="padding: 0px;">
-        <div id="tableMovieCollapse{@Model.Index}" class="collapse">
+        <div id="tableMovieCollapse@(Model.Index)" class="collapse">
             <div class="d-flex flex-row p-2">
                 <div class="table-movie-trailer">
                 </div>

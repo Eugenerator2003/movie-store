@@ -1,0 +1,26 @@
+﻿@model SeasonsViewModel
+
+<div class="p-3">
+    <h4>Seasons</h4>
+    @for (int i = 0; i < Model.Seasons.Length; i++)
+    {
+        <div class="table-information-block">
+            <h5 data-bs-toggle="collapse" data-bs-target="#@(i)-@(Model.Index)" role="button" class="">Season @(i + 1) @(Model.Seasons[i].Year)</h5>
+            <div id="@(i)-@(Model.Index)" class="episodes collapse">
+                @for (int j = 0; j < Model.Seasons[i].Episodes.Length; j++)
+                {
+                    <div data-bs-toggle="collapse" data-bs-target="#@(i)-@(j)-@(Model.Index)" role="button" class="">@Model.Seasons[i].Episodes[j].Title</div>
+                    <div id="@(i)-@(j)-@(Model.Index)" class="collapse">
+                        <div class="d-flex flex-row p-2">
+                            <div class="table-movie-trailer">
+                            </div>
+                            <div class="table-movie-information">
+                                <partial name="SingleWorkInformationBlock" model="Model.Seasons[i].Episodes[j].Information"></partial>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>

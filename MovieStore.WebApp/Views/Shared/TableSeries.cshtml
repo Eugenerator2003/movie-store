@@ -23,17 +23,7 @@
 <tr>
     <td colspan="5" style="padding: 0px;">
         <div id="tableMovieCollapse@(Model.Index)" class="collapse">
-            <div class="d-flex flex-row p-2">
-                <div class="table-movie-trailer">
-                </div>
-                <div class="table-movie-information">
-                    <div class="common-information table-information-block">
-                        <partial name="CommonInformationBlock" model="Model.Summary" />
-                        <div class="text-secondary">@Model.Seasons[0].Year</div>
-                    </div>
-                </div>
-            </div>
-            <partial name="SeasonsBlock" model="new SeasonsViewModel() { Index = Model.Index, Seasons = Model.Seasons }"></partial>
+            <partial name="SeriesBlock" model="Model"/>
         </div>
     </td>
 </tr>

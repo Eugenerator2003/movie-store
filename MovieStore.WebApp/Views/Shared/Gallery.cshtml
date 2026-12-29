@@ -1,0 +1,17 @@
+﻿@{
+    var works = (List<AudiovisualWork>)ViewData["Works"]!;
+}
+
+@foreach (var w in works)
+{
+    <div class="w-100 gallery-block">
+        @if (w is Movie)
+        {
+            <partial name="MovieBlock" model="w" />
+        }
+        else
+        {
+            <partial name="SeriesBlock" model="w" />
+        }
+    </div>
+}

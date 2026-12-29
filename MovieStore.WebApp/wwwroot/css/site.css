@@ -64,3 +64,11 @@ body {
 .review {
 
 }
+
+.gallery-block {
+    border-bottom: 1px solid gray;
+}
+
+.gallery-block:last-child {
+    border-bottom: 0;
+}

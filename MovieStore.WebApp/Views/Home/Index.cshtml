@@ -54,10 +54,12 @@
 <div id="movie-container">
     @if (Model.IsTableView)
     {
-        <partial name="Table"></partial>
+        <partial name="Table" />
     }
     else
     {
-    
+        <div class="d-flex flex-wrap p-2 gap-3">
+            <partial name="Gallery" />
+        </div>
     }
 </div>

@@ -15,5 +15,7 @@ namespace MovieStore.WebApp.Services.Contexts
         public StaticClipsProvider ClipsProvider { get; set; }
 
         public string[] Filters { get; set; } = Array.Empty<string>();
+
+        public string[] Transitions { get; set; } = Array.Empty<string>();
     }
 }

@@ -18,6 +18,17 @@ namespace MovieStore.WebApp.Services.Contexts
             };
         }
 
+        private static string[] GetTransitions()
+        {
+            return new[]
+            {
+                "cut",
+                "black",
+                "white",
+                "blur"
+            };
+        }
+
         private readonly StaticSfxProvider sfxProvider;
 
         private readonly StaticMusicProvider musicProvider;

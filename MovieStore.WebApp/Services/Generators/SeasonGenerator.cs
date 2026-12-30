@@ -5,37 +5,40 @@ namespace MovieStore.WebApp.Services.Generators
 {
     public class SeasonGenerator : BaseGenerator<Season>
     {
-        private readonly SeriesContext seriesContext;
-
-        private readonly YearContext yearContext;
-
         private readonly SingleWorkInformationGenerator workGenerator;
 
-        public SeasonGenerator(string locale, SingleWorkGenerationContext workContext, SeriesContext seriesContext, YearContext yearContext,  int seed = 1) : base(locale, seed)
+        private readonly SeasonContext context;
+
+        public SeasonGenerator(SeasonContext context,  int seed = 1) : base(context, seed)
         {
-            this.seriesContext = seriesContext;
-            this.yearContext = yearContext;
-            workGenerator = new SingleWorkInformationGenerator(locale, workContext);
+            this.context = context;
+            workGenerator = new SingleWorkInformationGenerator(context.WorkContext);
         }
 
         public override Season Next()
         {
-            workGenerator.Seed = faker.Random.Int();
-            var episodesCount = faker.Random.Int(seriesContext.EpisodesMin, seriesContext.EpisodesMax);
-            var episodes = new Episode[episodesCount];
-            for(int i = 0; i < episodesCount; i++)
-            {
-                episodes[i] = new Episode()
-                {
-                    Title = faker.GetTitle(seriesContext.TitleWordsMin, seriesContext.TitleWordsMax),
-                    Information = workGenerator.Next()
-                };
-            }
+            var episodes = GetEpisodes();
             return new Season()
             {
                 Episodes = episodes,
-                Year = faker.Random.Int(yearContext.YearMin, yearContext.YearMax)
+                Year = faker.Random.Int(context.YearContext.YearMin, context.YearContext.YearMax)
             };
+        }
+
+        private Episode[] GetEpisodes()
+        {
+            workGenerator.Seed = faker.Random.Int();
+            var episodesCount = faker.Random.Int(context.SeriesContext.EpisodesMin, context.SeriesContext.EpisodesMax);
+            var episodes = new Episode[episodesCount];
+            for (int i = 0; i < episodesCount; i++)
+            {
+                episodes[i] = new Episode()
+                {
+                    Title = faker.GetTitle(context.SeriesContext.TitleWordsMin, context.SeriesContext.TitleWordsMax),
+                    Information = workGenerator.Next()
+                };
+            }
+            return episodes;
         }
     }
 }

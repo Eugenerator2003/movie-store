@@ -9,11 +9,11 @@ namespace MovieStore.WebApp.Services.Generators
         private readonly ReviewGenerator reviewsGenerator;
         private readonly TrailerGenerator trailerGenerator;
 
-        public SingleWorkInformationGenerator(string locale, SingleWorkGenerationContext context, int seed = 1) : base(locale, seed)
+        public SingleWorkInformationGenerator(SingleWorkGenerationContext context, int seed = 1) : base(context, seed)
         {
             this.context = context;
-            reviewsGenerator = new ReviewGenerator(locale);
-            trailerGenerator = new TrailerGenerator(locale);
+            reviewsGenerator = new ReviewGenerator(context.Locale);
+            trailerGenerator = new TrailerGenerator(context.Locale);
         }
 
         public override SingleWorkInformation Next()

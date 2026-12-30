@@ -1,6 +1,6 @@
 ﻿namespace MovieStore.WebApp.Services.Contexts
 {
-    public class SeriesContext
+    public class SeriesContext : BaseContext
     {
         public int SeasonsMin { get; set; } = 1;
 

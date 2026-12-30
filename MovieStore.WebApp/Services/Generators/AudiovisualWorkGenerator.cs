@@ -10,12 +10,18 @@ namespace MovieStore.WebApp.Services.Generators
         private readonly SingleWorkInformationGenerator workGenerator;
         private readonly SeasonGenerator seasonGenerator;
 
-        public AudiovisualWorkGenerator(AudiovisualWorkContext context, int seed = 1) : base(context.Locale, seed)
+        public AudiovisualWorkGenerator(AudiovisualWorkContext context, int seed = 1) : base(context, seed)
         {
             this.context = context;
-            summaryGenerator = new SummaryGenerator(context.Locale, context.SummaryContext);
-            workGenerator = new SingleWorkInformationGenerator(context.Locale, context.SingleWorkContext);
-            seasonGenerator = new SeasonGenerator(context.Locale, context.SingleWorkContext, context.SeriesContext, context.YearContext);
+            summaryGenerator = new SummaryGenerator(context.SummaryContext);
+            workGenerator = new SingleWorkInformationGenerator(context.SingleWorkContext);
+            seasonGenerator = new SeasonGenerator(new SeasonContext()
+            {
+                Locale = context.Locale,
+                SeriesContext = context.SeriesContext,
+                YearContext = context.YearContext,
+                WorkContext = context.SingleWorkContext
+            });
         }
 
         public override AudiovisualWork Next()

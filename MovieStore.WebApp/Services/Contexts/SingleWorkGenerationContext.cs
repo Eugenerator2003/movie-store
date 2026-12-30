@@ -1,6 +1,6 @@
 ﻿namespace MovieStore.WebApp.Services.Contexts
 {
-    public class SingleWorkGenerationContext
+    public class SingleWorkGenerationContext : BaseContext
     {
         public float Likes { get; set; } = 0;
 

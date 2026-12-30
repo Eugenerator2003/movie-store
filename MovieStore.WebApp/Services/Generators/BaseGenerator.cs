@@ -1,5 +1,6 @@
 ﻿using Bogus;
 using Bogus.Bson;
+using MovieStore.WebApp.Services.Contexts;
 
 namespace MovieStore.WebApp.Services.Generators
 {
@@ -18,7 +19,12 @@ namespace MovieStore.WebApp.Services.Generators
 
         private int seed;
 
-        public BaseGenerator(string locale, int seed = 1)
+        protected BaseGenerator(BaseContext context, int seed = 1)
+            : this(context.Locale, seed)
+        {
+        }
+
+        protected BaseGenerator(string locale, int seed)
         {
             faker = new Faker(locale);
             SetSeed(seed);

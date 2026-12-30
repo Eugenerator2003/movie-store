@@ -1,6 +1,6 @@
 ﻿namespace MovieStore.WebApp.Services.Contexts
 {
-    public class SummaryContext
+    public class SummaryContext : BaseContext
     {
         public int[] Ratings { get; set; } = [6, 9, 12, 14, 16, 18];
 

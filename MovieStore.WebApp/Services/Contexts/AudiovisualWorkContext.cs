@@ -1,10 +1,8 @@
 ﻿namespace MovieStore.WebApp.Services.Contexts
 {
-    public class AudiovisualWorkContext
+    public class AudiovisualWorkContext : BaseContext
     {
         public float MovieProbability { get; set; } = 0.8f;
-
-        public string Locale { get; set; } = string.Empty;
 
         public SingleWorkGenerationContext SingleWorkContext { get; set; } = new SingleWorkGenerationContext();
 
@@ -13,5 +11,18 @@
         public YearContext YearContext { get; set; } = new YearContext();
 
         public SeriesContext SeriesContext { get; set; } = new SeriesContext();
+
+        public override string Locale
+        {
+            get => base.Locale;
+            set
+            {
+                base.Locale = value;
+                YearContext.Locale = value;
+                SingleWorkContext.Locale = value;
+                SummaryContext.Locale = value;
+                SeriesContext.Locale = value;
+            }
+        }
     }
 }

@@ -7,7 +7,7 @@ namespace MovieStore.WebApp.Services.Generators
     {
         private readonly SummaryContext context;
 
-        public SummaryGenerator(string locale, SummaryContext context, int seed = 1) : base(locale, seed)
+        public SummaryGenerator(SummaryContext context, int seed = 1) : base(context, seed)
         {
             this.context = context;
         }

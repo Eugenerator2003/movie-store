@@ -1,6 +1,6 @@
 ﻿namespace MovieStore.WebApp.Services.Contexts
 {
-    public class YearContext
+    public class YearContext : BaseContext
     {
         public int YearMin { get; set; } = 1930;
 

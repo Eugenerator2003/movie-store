@@ -4,6 +4,20 @@ namespace MovieStore.WebApp.Services.Contexts
 {
     public class AudiovisualWorkContextFactory
     {
+        private static string[] GetTrailerFilters()
+        {
+            return new[]
+            {
+                "contrast(1.15) saturate(0.85) brightness(0.95) sepia(0.08)",
+                "contrast(1.28) saturate(0.60) brightness(0.94)",
+                "contrast(1.08) saturate(1.15) brightness(1.02) sepia(0.22)",
+                "grayscale(1) contrast(1.35) brightness(0.92)",
+                "sepia(0.35) contrast(0.92) brightness(1.05) saturate(0.85)",
+                "contrast(1.25) brightness(0.88) saturate(0.80)",
+                "contrast(1.18) saturate(1.22) brightness(0.98)"
+            };
+        }
+
         private readonly StaticSfxProvider sfxProvider;
 
         private readonly StaticMusicProvider musicProvider;
@@ -25,10 +39,16 @@ namespace MovieStore.WebApp.Services.Contexts
             };
             context.SingleWorkContext.Reviews = reviews;
             context.SingleWorkContext.Likes = likes;
-            context.SingleWorkContext.TrailerContext.SfxProvider = sfxProvider;
-            context.SingleWorkContext.TrailerContext.ClipsProvider = clipsProvider;
-            context.SingleWorkContext.TrailerContext.MusicProvider = musicProvider;
+            SetAssetsProviders(context.SingleWorkContext.TrailerContext);
+            context.SingleWorkContext.TrailerContext.Filters = GetTrailerFilters();
             return context;
+        }
+
+        private void SetAssetsProviders(TrailerGeneratorContext context)
+        {
+            context.SfxProvider = sfxProvider;
+            context.ClipsProvider = clipsProvider;
+            context.MusicProvider = musicProvider;
         }
     }
 }

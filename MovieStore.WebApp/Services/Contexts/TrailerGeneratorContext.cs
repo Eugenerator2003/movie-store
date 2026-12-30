@@ -13,5 +13,7 @@ namespace MovieStore.WebApp.Services.Contexts
         public StaticMusicProvider MusicProvider { get; set; }
 
         public StaticClipsProvider ClipsProvider { get; set; }
+
+        public string[] Filters { get; set; } = Array.Empty<string>();
     }
 }

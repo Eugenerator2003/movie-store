@@ -1,7 +1,5 @@
 ﻿@model Movie
-
-@{
-}
+@inject IStringLocalizer<LocalizationResource> Localizer
 
 <tr>
     <td data-bs-toggle="collapse" data-bs-target="#tableMovieCollapse@(Model.Index)" role="button">
@@ -17,7 +15,7 @@
         @Model.Year
     </td>
     <td>
-        @Model.Summary.Genre
+        @Localizer[@Model.Summary.Genre.ToString()]
     </td>
 </tr>
 <tr>

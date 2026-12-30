@@ -1,6 +1,8 @@
+using MovieStore.WebApp.Localization;
 using MovieStore.WebApp.Services;
 using MovieStore.WebApp.Services.Contexts;
 using MovieStore.WebApp.Services.Generators;
+using My.Extensions.Localization.Json;
 
 namespace MovieStore.WebApp
 {
@@ -11,7 +13,16 @@ namespace MovieStore.WebApp
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddJsonLocalization(options =>
+            {
+                options.ResourcesPath = ["Localization"];
+                options.ResourcesType = ResourcesType.CultureBased;
+            });
+            builder.Services.AddControllersWithViews()
+                .AddDataAnnotationsLocalization(options =>
+                {
+                    options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(LocalizationResource));
+                }); ;
             builder.Services.AddScoped<MovieService>();
 
             var app = builder.Build();

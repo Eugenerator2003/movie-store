@@ -1,7 +1,8 @@
 ﻿@model SeasonsViewModel
+@inject IStringLocalizer<LocalizationResource> Localizer
 
 <div class="p-3">
-    <h4 data-bs-toggle="collapse" data-bs-target="#seasons-@(Model.Index)" role="button">Seasons</h4>
+    <h4 data-bs-toggle="collapse" data-bs-target="#seasons-@(Model.Index)" role="button">@Localizer["Seasons"]</h4>
     <div id="seasons-@(Model.Index)" class="collapse">
         @for (int i = 0; i < Model.Seasons.Length; i++)
         {

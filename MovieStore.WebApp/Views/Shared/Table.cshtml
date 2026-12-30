@@ -1,4 +1,6 @@
-﻿@{
+﻿@inject IStringLocalizer<LocalizationResource> Localizer
+
+@{
     var works = (List<AudiovisualWork>)ViewData["Works"]!;
 }
 
@@ -9,16 +11,16 @@
                 #
             </th>
             <th>
-                Title
+                @Localizer["Title"]
             </th>
             <th>
-                Actors
+                @Localizer["Stars"]
             </th>
             <th>
-                Year
+                @Localizer["Year"]
             </th>
             <th>
-                Genre
+                @Localizer["Genre"]
             </th>
         </tr>
     </thead>

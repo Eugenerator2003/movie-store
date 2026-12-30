@@ -26,7 +26,7 @@
                 {
                     throw new DirectoryNotFoundException(resourcesDirectory);
                 }
-                names = Directory.GetFiles(resourcesDirectory);
+                names = Directory.GetFiles(resourcesDirectory).Select(Path.GetFileName).ToArray()!;
             }
             return names;
         }

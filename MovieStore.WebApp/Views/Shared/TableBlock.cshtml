@@ -20,11 +20,11 @@
     <td>
         @if (movie is not null)
         {
-            @StringProccessing.ConcatWithSeparator(movie.WorkInformation.Actors, ", ")
+            @string.Join(", ", movie.WorkInformation.Actors)
         }
         else
         {
-            @StringProccessing.ConcatWithSeparator(series.Seasons[0].Episodes[0].Information.Actors, ", ")
+            @string.Join(", ", series.Seasons[0].Episodes[0].Information.Actors)
         }
     </td>
     <td>

@@ -8,6 +8,8 @@
 
         protected readonly string files;
 
+        private string[]? names;
+
         public StaticAssetsProvider(IWebHostEnvironment env, string filesFolder, string assetsFolder = "assets")
         {
             this.env = env;
@@ -17,12 +19,16 @@
 
         public string[] GetNames()
         {
-            var resourcesDirectory = Path.Combine(env.WebRootPath, assets, files);
-            if (Directory.Exists(resourcesDirectory))
+            if (names == null)
             {
-                throw new DirectoryNotFoundException(resourcesDirectory);
+                var resourcesDirectory = Path.Combine(env.WebRootPath, assets, files);
+                if (!Directory.Exists(resourcesDirectory))
+                {
+                    throw new DirectoryNotFoundException(resourcesDirectory);
+                }
+                names = Directory.GetFiles(resourcesDirectory);
             }
-            return Directory.GetFiles(resourcesDirectory);
+            return names;
         }
     }
 }

@@ -2,11 +2,18 @@
 using MovieStore.WebApp.Models.Details;
 using MovieStore.WebApp.Services.Contexts;
 using MovieStore.WebApp.Services.TrailerResources;
+using System.Diagnostics;
 
 namespace MovieStore.WebApp.Services.Generators
 {
     public class TrailerGenerator : BaseGenerator<Trailer>
     {
+        private static string GetRandomElement(Faker faker, string[] items)
+        {
+            var index = faker.Random.Int(0, items.Length - 1);
+            return items[index];
+        }
+
         private readonly TrailerContext context;
 
         private readonly string[] clipSamples;
@@ -14,7 +21,6 @@ namespace MovieStore.WebApp.Services.Generators
         private readonly string[] musicSamples;
 
         private readonly string[] sfxSamples;
-
 
         public TrailerGenerator(TrailerContext context, int seed = 1) : base(context, seed)
         {
@@ -37,15 +43,13 @@ namespace MovieStore.WebApp.Services.Generators
 
         private Clip[] GetClips()
         {
-            var clipFaker = CreateFaker();
-            var transitionFaker = CreateFaker();
             var clips = new Clip[context.ClipCount];
             for (int i = 0; i < clips.Length; i++)
             {
                 clips[i] = new Clip()
                 {
-                    Name = clipFaker.Random.ArrayElement(clipSamples),
-                    Transition = transitionFaker.Random.ArrayElement(context.Filters),
+                    Name = faker.Random.ArrayElement(clipSamples),
+                    Transition = faker.Random.ArrayElement(musicSamples),
                 };
             }
             return clips;
@@ -53,24 +57,23 @@ namespace MovieStore.WebApp.Services.Generators
 
         private string GetColorCorrection()
         {
-            return faker.Random.ArrayElement(context.Filters);
+            return GetRandomElement(faker, context.Filters);
         }
 
         private string GetMusic()
         {
-            return faker.Random.ArrayElement(musicSamples);
+            return GetRandomElement(faker, musicSamples);
         }
 
         private Sound[] GetSounds()
         {
-            var soundFaker = CreateFaker();
             var sounds = new Sound[context.SoundCount];
-            for(int i = 0; i < sounds.Length; i++)
+            for (int i = 0; i < sounds.Length; i++)
             {
                 sounds[i] = new Sound()
                 {
-                    Name = soundFaker.Random.ArrayElement(sfxSamples),
-                    StartedAt =  (float)Math.Round(soundFaker.Random.Float(0, context.Duration), 1),
+                    Name = faker.Random.ArrayElement(sfxSamples),
+                    StartedAt = (float)Math.Round(faker.Random.Float(0, context.Duration), 1),
                 };
             }
             return sounds;

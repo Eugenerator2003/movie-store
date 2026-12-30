@@ -2,7 +2,7 @@
 {
     public class SeasonContext : BaseContext
     {
-        public SingleWorkGenerationContext WorkContext { get; set; } = new SingleWorkGenerationContext();
+        public SingleWorkContext WorkContext { get; set; } = new SingleWorkContext();
 
         public SeriesContext SeriesContext { get; set; } = new SeriesContext();
 

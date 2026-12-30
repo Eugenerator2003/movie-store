@@ -4,7 +4,7 @@
     {
         public float MovieProbability { get; set; } = 0.8f;
 
-        public SingleWorkGenerationContext SingleWorkContext { get; set; } = new SingleWorkGenerationContext();
+        public SingleWorkContext SingleWorkContext { get; set; } = new SingleWorkContext();
 
         public SummaryContext SummaryContext { get; set; } = new SummaryContext();
 
@@ -22,6 +22,7 @@
                 SingleWorkContext.Locale = value;
                 SummaryContext.Locale = value;
                 SeriesContext.Locale = value;
+                SingleWorkContext.TrailerContext.Locale = value;
             }
         }
     }

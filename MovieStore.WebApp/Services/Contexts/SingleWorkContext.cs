@@ -1,6 +1,6 @@
 ﻿namespace MovieStore.WebApp.Services.Contexts
 {
-    public class SingleWorkGenerationContext : BaseContext
+    public class SingleWorkContext : BaseContext
     {
         public float Likes { get; set; } = 0;
 
@@ -14,6 +14,6 @@
 
         public int ActorsMax { get; set; } = 5;
 
-        public TrailerGeneratorContext TrailerContext { get; set; } = new TrailerGeneratorContext();
+        public TrailerContext TrailerContext { get; set; } = new TrailerContext();
     }
 }

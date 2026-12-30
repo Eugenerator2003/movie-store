@@ -1,4 +1,5 @@
-﻿using MovieStore.WebApp.Services.TrailerResources;
+﻿using MovieStore.WebApp.Models.Details;
+using MovieStore.WebApp.Services.TrailerResources;
 
 namespace MovieStore.WebApp.Services.Contexts
 {
@@ -48,15 +49,21 @@ namespace MovieStore.WebApp.Services.Contexts
             {
                 Locale = locale,
             };
-            context.SingleWorkContext.Reviews = reviews;
-            context.SingleWorkContext.Likes = likes;
-            SetAssetsProviders(context.SingleWorkContext.TrailerContext);
-            context.SingleWorkContext.TrailerContext.Filters = GetTrailerFilters();
+            SetupSingleWorkContext(context.SingleWorkContext, reviews, likes);
+            SetupTrailerGeneratorContext(context.SingleWorkContext.TrailerContext);
             return context;
         }
 
-        private void SetAssetsProviders(TrailerGeneratorContext context)
+        private void SetupSingleWorkContext(SingleWorkContext context, float reviews, float likes)
         {
+            context.Reviews = reviews;
+            context.Likes = likes;
+        }
+
+        private void SetupTrailerGeneratorContext(TrailerContext context)
+        {
+            context.Filters = GetTrailerFilters();
+            context.Transitions = GetTrailerFilters();
             context.SfxProvider = sfxProvider;
             context.ClipsProvider = clipsProvider;
             context.MusicProvider = musicProvider;

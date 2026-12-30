@@ -5,15 +5,15 @@ namespace MovieStore.WebApp.Services.Generators
 {
     public class SingleWorkInformationGenerator : BaseGenerator<SingleWorkInformation>
     {
-        private readonly SingleWorkGenerationContext context;
+        private readonly SingleWorkContext context;
         private readonly ReviewGenerator reviewsGenerator;
         private readonly TrailerGenerator trailerGenerator;
 
-        public SingleWorkInformationGenerator(SingleWorkGenerationContext context, int seed = 1) : base(context, seed)
+        public SingleWorkInformationGenerator(SingleWorkContext context, int seed = 1) : base(context, seed)
         {
             this.context = context;
             reviewsGenerator = new ReviewGenerator(context.Locale);
-            trailerGenerator = new TrailerGenerator(context.Locale);
+            trailerGenerator = new TrailerGenerator(context.TrailerContext);
         }
 
         public override SingleWorkInformation Next()

@@ -2,11 +2,13 @@
 
 namespace MovieStore.WebApp.Services.Contexts
 {
-    public class TrailerGeneratorContext : BaseContext
+    public class TrailerContext : BaseContext
     {
         public int ClipCount { get; set; } = 3;
 
         public int SoundCount { get; set; } = 2;
+
+        public int Duration { get; set; } = 10;
 
         public StaticSfxProvider SfxProvider { get; set; }
 

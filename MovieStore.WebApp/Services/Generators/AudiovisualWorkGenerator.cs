@@ -6,8 +6,11 @@ namespace MovieStore.WebApp.Services.Generators
     public class AudiovisualWorkGenerator : BaseGenerator<AudiovisualWork>
     {
         private readonly AudiovisualWorkContext context;
+
         private readonly SummaryGenerator summaryGenerator;
+
         private readonly SingleWorkInformationGenerator workGenerator;
+
         private readonly SeasonGenerator seasonGenerator;
 
         public AudiovisualWorkGenerator(AudiovisualWorkContext context, int seed = 1) : base(context, seed)

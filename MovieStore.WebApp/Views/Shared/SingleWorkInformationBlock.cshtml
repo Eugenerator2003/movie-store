@@ -1,21 +1,33 @@
-﻿@model SingleWorkInformation
+﻿@model SingleWorkInformationViewModel
 @inject IStringLocalizer<LocalizationResource> Localizer
+@{
+    bool isGallery = (bool)(ViewData["IsGallery"] ?? false);
+}
+
 
 <div class="production-information table-information-block">
-    <div class="text-secondary"><span class="fw-bolder">@Localizer["Director"]:</span> @Model.Director</div>
-    <div class="text-secondary"><span class="fw-bolder">@Localizer["Stars"]:</span> @StringProccessing.ConcatWithSeparator(Model.Actors, ", ")</div>
+    <div class="text-secondary"><span class="fw-bolder">@Localizer["Director"]:</span> @Model.Information.Director</div>
+    <div class="text-secondary"><span class="fw-bolder">@Localizer["Stars"]:</span> @StringProccessing.ConcatWithSeparator(Model.Information.Actors, ", ")</div>
 </div>
 <div class="reviews-information table-information-block">
-    <h5 class="fw-bold mb-1">@Localizer["Likes"]: @Model.Likes</h5>
-    <h5 class="fw-bold mb-1">@Localizer["Reviews"]</h5>
-    <div class="reviews">
-        @foreach (var r in Model.Reviews)
-        {
-            <div class="review">
-                <div class="fw-bold">@r.Author</div>
-                <div class="text-secondary">@r.Text</div>
-            </div>
-        }
+    @if (isGallery) {
+    <h5 data-bs-toggle="collapse" data-bs-target="#communityCollapse-@(Model.Index)" role="button" class="fw-bold mb-1">@Localizer["Likes"]: @Model.Information.Likes</h5>
+    }
+    else
+    {
+        <h5 role="button" class="fw-bold mb-1">@Localizer["Likes"]: @Model.Information.Likes</h5>
+    }
+    <div id="communityCollapse-@(Model.Index)" class="@(isGallery ? "collapse" : "")">
+        <h5 class="fw-bold mb-1">@Localizer["Reviews"]</h5>
+        <div class="reviews">
+            @foreach (var r in Model.Information.Reviews)
+            {
+                <div class="review">
+                    <div class="fw-bold">@r.Author</div>
+                    <div class="text-secondary">@r.Text</div>
+                </div>
+            }
+        </div>
     </div>
 </div>
 

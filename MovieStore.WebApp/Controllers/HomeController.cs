@@ -29,6 +29,7 @@ namespace MovieStore.WebApp.Controllers
             var parameter = GetParameterFromModel(model);
             var works = service.GetTitles(parameter);
             ViewData["Works"] = works;
+            ViewData["IsGallery"] = !model.IsTableView;
             if (Request.Headers.ContainsKey("HX-Request"))
             {
                 if (model.IsTableView)

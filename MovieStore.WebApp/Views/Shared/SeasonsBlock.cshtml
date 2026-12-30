@@ -17,13 +17,20 @@
                                 <div class="table-movie-trailer">
                                 </div>
                                 <div class="table-movie-information">
-                                    <partial name="SingleWorkInformationBlock" model="Model.Seasons[i].Episodes[j].Information"></partial>
+                                    @{
+                                        var singleViewModel = new SingleWorkInformationViewModel()
+                                        {
+                                            Index = string.Join('-', Model.Index.ToString(), i.ToString(), j.ToString()),
+                                            Information = Model.Seasons[i].Episodes[j].Information
+                                        };
+                                    }
+                                    <partial name="SingleWorkInformationBlock" model="singleViewModel"></partial>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    }
+                        }
+                    </div>
                 </div>
-            </div>
-        }
+            }
+        </div>
     </div>
-</div>

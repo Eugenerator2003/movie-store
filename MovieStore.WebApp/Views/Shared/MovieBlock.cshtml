@@ -1,5 +1,13 @@
 ﻿@model Movie
 
+@{
+    var singleViewModel = new SingleWorkInformationViewModel()
+            {
+                Index = Model.Index.ToString(),
+                Information = Model.WorkInformation
+            };
+}
+
 <div class="d-flex flex-row p-2">
     <div class="table-movie-trailer">
     </div>
@@ -10,4 +18,4 @@
         </div>
     </div>
 </div>
-<partial name="SingleWorkInformationBlock" model="Model.WorkInformation"></partial>
+<partial name="SingleWorkInformationBlock" model="singleViewModel"></partial>

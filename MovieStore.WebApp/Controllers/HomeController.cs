@@ -39,6 +39,10 @@ namespace MovieStore.WebApp.Controllers
                 {
                     return PartialView("Table", model);
                 }
+                else
+                {
+                    return PartialView("Gallery", model);
+                }
             }
             return View(model);
         }

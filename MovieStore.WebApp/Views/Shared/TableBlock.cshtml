@@ -1,0 +1,57 @@
+﻿@model AudiovisualWork
+@inject IStringLocalizer<LocalizationResource> Localizer
+
+@{
+    Movie? movie = Model as Movie;
+    Series series = null!;
+    if (movie is null)
+    {
+        series = (Model as Series)!;
+    }
+}
+
+<tr>
+    <td data-bs-toggle="collapse" data-bs-target="#tableMovieCollapse@(Model.Index)" role="button">
+        @Model.Index
+    </td>
+    <td>
+        @Model.Summary.Title
+    </td>
+    <td>
+        @if (movie is not null)
+        {
+            @StringProccessing.ConcatWithSeparator(movie.WorkInformation.Actors, ", ")
+        }
+        else
+        {
+            @StringProccessing.ConcatWithSeparator(series.Seasons[0].Episodes[0].Information.Actors, ", ")
+        }
+    </td>
+    <td>
+        @if (movie is not null)
+        {
+            @movie.Year
+        }
+        else
+        {
+            @series.Seasons[0].Year
+        }
+    </td>
+    <td>
+        @Localizer[@Model.Summary.Genre.ToString()]
+    </td>
+</tr>
+<tr>
+    <td colspan="5" style="padding: 0px;">
+        <div id="tableMovieCollapse@(Model.Index)" class="collapse">
+            @if (movie is not null)
+            {
+                <partial name="MovieBlock" model="Model" />
+            }
+            else
+            {
+                <partial name="SeriesBlock" model="Model" />
+            }
+        </div>
+    </td>
+</tr>

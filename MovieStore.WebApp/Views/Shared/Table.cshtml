@@ -27,14 +27,7 @@
     <tbody>
         @foreach (var w in works)
         {
-            if (w is Movie)
-            {
-                <partial name="TableMovie" model="w" />
-            }
-            else
-            {
-                <partial name="TableSeries" model="w" />
-            }
+            <partial name="TableBlock" model="w" />
         }
     </tbody>
 </table>

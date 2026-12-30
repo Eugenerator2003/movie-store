@@ -4,8 +4,6 @@ namespace MovieStore.WebApp.Models
 {
     public class Movie : AudiovisualWork
     {
-        public Summary Summary { get; set; } = new Summary();
-
         public SingleWorkInformation WorkInformation { get; set; } = new SingleWorkInformation();
 
         public int Year { get; set; }

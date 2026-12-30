@@ -4,8 +4,6 @@ namespace MovieStore.WebApp.Models
 {
     public class Series : AudiovisualWork
     {
-        public Summary Summary { get; set; } = new Summary();
-
         public Season[] Seasons { get; set; } = Array.Empty<Season>();
 
         public override bool Equals(object? obj)

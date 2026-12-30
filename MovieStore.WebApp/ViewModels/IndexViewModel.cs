@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using MovieStore.WebApp.Services;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
 
 namespace MovieStore.WebApp.ViewModels
@@ -17,14 +18,23 @@ namespace MovieStore.WebApp.ViewModels
         [Range(0.0, 10.0)]
         public float Reviews { get; set; } = 5.0f;
 
-        public string Locale { get; set; } = "en";
+        public string Locale { get; set; } = SupportedLocalizations.LanguageCodes[0];
 
         public bool IsTableView { get; set; } = true;
 
-        public List<SelectListItem> AvailableLocales { get; } = new()
+        public List<SelectListItem> AvailableLocales { get; }
+
+        public IndexViewModel()
         {
-            new SelectListItem("English", "en"),
-            new SelectListItem("French", "fr")
-        };
+            AvailableLocales = new List<SelectListItem>();
+            for(int i = 0; i < SupportedLocalizations.Languages.Length; i++)
+            {
+                AvailableLocales.Add(new SelectListItem()
+                {
+                    Text = SupportedLocalizations.Languages[i],
+                    Value = SupportedLocalizations.LanguageCodes[i]
+                });
+            }
+        }
     }
 }

@@ -6,6 +6,7 @@
     <div class="text-secondary"><span class="fw-bolder">@Localizer["Stars"]:</span> @StringProccessing.ConcatWithSeparator(Model.Actors, ", ")</div>
 </div>
 <div class="reviews-information table-information-block">
+    <h5 class="fw-bold mb-1">@Localizer["Likes"]: @Model.Likes</h5>
     <h5 class="fw-bold mb-1">@Localizer["Reviews"]</h5>
     <div class="reviews">
         @foreach (var r in Model.Reviews)

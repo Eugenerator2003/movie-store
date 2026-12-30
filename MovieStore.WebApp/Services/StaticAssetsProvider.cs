@@ -17,7 +17,11 @@
 
         public string[] GetNames()
         {
-            var resourcesDirectory = Path.Combine(assets, files);
+            var resourcesDirectory = Path.Combine(env.WebRootPath, assets, files);
+            if (Directory.Exists(resourcesDirectory))
+            {
+                throw new DirectoryNotFoundException(resourcesDirectory);
+            }
             return Directory.GetFiles(resourcesDirectory);
         }
     }

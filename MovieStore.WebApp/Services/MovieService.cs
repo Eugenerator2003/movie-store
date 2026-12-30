@@ -6,19 +6,16 @@ namespace MovieStore.WebApp.Services
 {
     public class MovieService
     {
-        public MovieService()
+        private readonly AudiovisualWorkContextFactory contextFactory;
+
+        public MovieService(AudiovisualWorkContextFactory contextFactory)
         {
-        
+            this.contextFactory = contextFactory;
         }
 
         public List<AudiovisualWork> GetTitles(GetTitlesParameter param)
         {
-            var context = new AudiovisualWorkContext()
-            {
-                Locale = param.Locale,
-            };
-            context.SingleWorkContext.Reviews = param.Reviews;
-            context.SingleWorkContext.Likes = param.Likes;
+            var context = contextFactory.Create(param.Locale, param.Reviews, param.Likes);
             var generator = new AudiovisualWorkGenerator(context);
             var titles = new List<AudiovisualWork>();
             for(int i = 0; i < param.PageSize; i++)

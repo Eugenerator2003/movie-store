@@ -13,5 +13,7 @@
         public int ActorsMin { get; set; } = 1;
 
         public int ActorsMax { get; set; } = 5;
+
+        public TrailerGeneratorContext TrailerContext { get; set; } = new TrailerGeneratorContext();
     }
 }

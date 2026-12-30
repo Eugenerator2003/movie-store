@@ -3,3 +3,4 @@
 filterForm.addEventListener('change', () => {
     filterForm.requestSubmit();
 });
+

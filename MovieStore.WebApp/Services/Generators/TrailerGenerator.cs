@@ -21,9 +21,9 @@ namespace MovieStore.WebApp.Services.Generators
         public TrailerGenerator(TrailerContext context, int seed = 1) : base(context, seed)
         {
             this.context = context;
-            clipSamples = context.ClipsProvider.GetNames();
-            musicSamples = context.MusicProvider.GetNames();
-            sfxSamples = context.SfxProvider.GetNames();
+            clipSamples = context.Clips;
+            musicSamples = context.Musics;
+            sfxSamples = context.Sounds;
             fonts = context.Fonts;
         }
 

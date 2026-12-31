@@ -82,9 +82,9 @@ namespace MovieStore.WebApp.Services.Contexts
             context.Filters = GetTrailerFilters();
             context.Transitions = GetTransitions();
             context.Fonts = GetFonts();
-            context.SfxProvider = sfxProvider;
-            context.ClipsProvider = clipsProvider;
-            context.MusicProvider = musicProvider;
+            context.Sounds = sfxProvider.GetNames();
+            context.Clips = clipsProvider.GetNames();
+            context.Musics = musicProvider.GetNames();
         }
     }
 }

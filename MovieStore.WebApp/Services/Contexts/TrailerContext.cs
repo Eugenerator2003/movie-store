@@ -10,11 +10,11 @@ namespace MovieStore.WebApp.Services.Contexts
 
         public int Duration { get; set; } = 10;
 
-        public StaticSfxProvider SfxProvider { get; set; }
+        public string[] Sounds { get; set; } = Array.Empty<string>();
 
-        public StaticMusicProvider MusicProvider { get; set; }
+        public string[] Musics { get; set; } = Array.Empty<string>();
 
-        public StaticClipsProvider ClipsProvider { get; set; }
+        public string[] Clips { get; set; } = Array.Empty<string>();
 
         public string[] Filters { get; set; } = Array.Empty<string>();
 

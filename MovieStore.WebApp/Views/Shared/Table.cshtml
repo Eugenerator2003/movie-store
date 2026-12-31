@@ -47,7 +47,7 @@
            asp-route-locale="@Model.Locale"
            asp-route-isTableView="@Model.IsTableView"
            class="btn btn-primary"
-           onclick="moveToHeader()">@(Model.Page - 1)</a>
+           onclick="moveToAnchor()">@(Model.Page - 1)</a>
     }
     <div class="btn btn-secondary">
         @Model.Page
@@ -61,11 +61,11 @@
        asp-route-locale="@Model.Locale"
        asp-route-isTableView="@Model.IsTableView"
        class="btn btn-primary"
-       onclick="moveToHeader()">@(Model.Page + 1)</a>
+       onclick="moveToAnchor()">@(Model.Page + 1)</a>
 </div>
 
 <script>
-    function moveToHeader() {
-        document.getElementById("header")?.scrollIntoView({ behavior: 'smooth' });
+    function moveToAnchor() {
+        document.getElementById("anchor")?.scrollIntoView({ behavior: 'smooth' });
     }
 </script>

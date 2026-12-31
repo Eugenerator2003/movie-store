@@ -30,6 +30,23 @@ namespace MovieStore.WebApp.Services.Contexts
             };
         }
 
+        private static string[] GetFonts()
+        {
+            return new[]
+            {
+                "Cinzel",
+                "Cormorant Garamond",
+                "Playfair Display",
+                "Prata",
+                "Oranienbaum",
+                "Forum",
+                "Bodoni Moda",
+                "Didot",
+                "Trajan Pro",
+                "Abril Fatface"
+            };
+        }
+
         private readonly StaticSfxProvider sfxProvider;
 
         private readonly StaticMusicProvider musicProvider;
@@ -64,6 +81,7 @@ namespace MovieStore.WebApp.Services.Contexts
         {
             context.Filters = GetTrailerFilters();
             context.Transitions = GetTransitions();
+            context.Fonts = GetFonts();
             context.SfxProvider = sfxProvider;
             context.ClipsProvider = clipsProvider;
             context.MusicProvider = musicProvider;

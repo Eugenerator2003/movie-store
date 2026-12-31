@@ -7,5 +7,7 @@ namespace MovieStore.WebApp.ViewModels
         public int Index { get; set; }
 
         public Season[] Seasons { get; set; } = Array.Empty<Season>();
+
+        public string SeriesTitle { get; set; } = string.Empty;
     }
 }

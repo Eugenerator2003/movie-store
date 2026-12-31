@@ -19,5 +19,7 @@ namespace MovieStore.WebApp.Services.Contexts
         public string[] Filters { get; set; } = Array.Empty<string>();
 
         public string[] Transitions { get; set; } = Array.Empty<string>();
+
+        public string[] Fonts { get; set; } = Array.Empty<string>();
     }
 }

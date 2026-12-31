@@ -1,6 +1,12 @@
 ﻿@model SeasonsViewModel
 @inject IStringLocalizer<LocalizationResource> Localizer
 
+@{
+    var getTitle = (string seriesTitle, int season, int episode, string episodeTitle) => {
+        return $"{seriesTitle}.s{season}.ep{episode} {episodeTitle}";
+    };
+}
+
 <div class="p-2 border-top">
     <h4 data-bs-toggle="collapse" data-bs-target="#seasons-@(Model.Index)" role="button">@Localizer["Seasons"]</h4>
     <div id="seasons-@(Model.Index)" class="collapse">
@@ -19,7 +25,7 @@
                                     <div class="">
                                         <partial name="TrailerBlock" model="new TrailerViewModel()
                                                  {
-                                                     Title = episode.Title,
+                                                     Title = getTitle(Model.SeriesTitle, i + 1, j + 1, episode.Title),
                                                      Trailer = episode.Information.Trailer,
                                                      Index = string.Join('-', Model.Index, i.ToString(), j.ToString())
                                                  }" />

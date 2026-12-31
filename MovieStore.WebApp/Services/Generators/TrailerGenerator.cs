@@ -16,12 +16,15 @@ namespace MovieStore.WebApp.Services.Generators
 
         private readonly string[] sfxSamples;
 
+        private readonly string[] fonts;
+
         public TrailerGenerator(TrailerContext context, int seed = 1) : base(context, seed)
         {
             this.context = context;
             clipSamples = context.ClipsProvider.GetNames();
             musicSamples = context.MusicProvider.GetNames();
             sfxSamples = context.SfxProvider.GetNames();
+            fonts = context.Fonts;
         }
 
         public override Trailer Next()
@@ -31,7 +34,8 @@ namespace MovieStore.WebApp.Services.Generators
                 Clips = GetClips(),
                 ColorCorrection = GetColorCorrection(),
                 Music = GetMusic(),
-                Sounds = GetSounds()
+                Sounds = GetSounds(),
+                Font = GetFont()
             };
         }
 
@@ -71,6 +75,11 @@ namespace MovieStore.WebApp.Services.Generators
                 };
             }
             return sounds;
+        }
+
+        private string GetFont()
+        {
+            return faker.Random.ArrayElement(fonts);
         }
     }
 }

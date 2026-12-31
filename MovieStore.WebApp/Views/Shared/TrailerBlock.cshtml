@@ -2,6 +2,8 @@
 @inject IStringLocalizer<LocalizationResource> Localizer
 
 <div id="trailer-block-@(Model.Index)" class="trailer-block">
+    <input id="@Model.Title" value="@Model.Title" hidden/>
+    <imp></imp>
     <canvas></canvas>
     <button type="button" class="btn btn-primary" disabled>@Localizer["WatchTrailer"]</button>
 

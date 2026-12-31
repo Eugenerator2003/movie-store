@@ -9,5 +9,7 @@
         public string Music { get; set; } = string.Empty;
 
         public Sound[] Sounds { get; set; } = Array.Empty<Sound>();
+
+        public string Font { get; set; } = string.Empty;
     }
 }

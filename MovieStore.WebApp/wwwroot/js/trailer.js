@@ -1,5 +1,6 @@
 ﻿const DEFAULT_CLIP_MS = 3000;
 const TRANSITION_MS = 350;
+const TITLE_OVERLAY_MS = 1500;
 
 let audioCtx = null;
 let currentRunId = 0;
@@ -7,59 +8,108 @@ let animationId = null;
 let resolveCurrentClip = null;
 let activeVideos = [];
 let activeAudioNodes = [];
-let activeButton = null;
+let activeBlock = null;
 
 export function initBlock(root) {
-    let canvas = root.querySelector("canvas");
-    let jsonScript = root.querySelector('script[type="application/json"]');
-    let block = {
-        ctx: canvas.getContext("2d"),
-        playButton: root.querySelector("button"),
-        trailer: JSON.parse(jsonScript.textContent),
-        cachedMedia: null
-    };
-
+    let block = createBlock(root);
+    drawPoster(block, null);
     block.playButton.disabled = false;
     block.playButton.addEventListener("click", () => {
         playTrailer(block);
     });
+    loadPreview(block);
+}
+
+function createBlock(root) {
+    let canvas = root.querySelector("canvas");
+    let jsonScript = root.querySelector('script[type="application/json"]');
+    let titleInput = root.querySelector("input");
+    return {
+        canvas: canvas,
+        ctx: canvas.getContext("2d"),
+        playButton: root.querySelector("button"),
+        title: titleInput.value.trim(),
+        trailer: JSON.parse(jsonScript.textContent),
+        cachedMedia: null,
+        firstClipPromise: null,
+        posterData: null,
+    };
+}
+
+async function loadPreview(block) {
+    block.firstClipPromise = loadClipBlob(block.trailer.clips[0]);
+    let firstClip = await block.firstClipPromise;
+    let media = await createVideoFromBlob(firstClip.blob, firstClip.url);
+    try {
+        drawPoster(block, media.video);
+        block.posterData = block.ctx.getImageData(0, 0, block.canvas.width, block.canvas.height);
+    }
+    finally {
+        releaseVideos([media]);
+    }
+}
+
+function drawPoster(block, sourceVideo) {
+    let ctx = block.ctx;
+    let width = block.canvas.width;
+    let height = block.canvas.height;
+    if (sourceVideo) {
+        ctx.filter = block.trailer.colorCorrection || "none";
+        ctx.drawImage(sourceVideo, 0, 0, width, height);
+        ctx.filter = "none";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+        ctx.fillRect(0, 0, width, height);
+    }
+    else {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, width, height);
+    }
+    drawTitleText(ctx, block.title, width, height, 1, 1, block.trailer.font);
+}
+
+function showPoster(block) {
+    if (block.posterData) {
+        block.ctx.putImageData(block.posterData, 0, 0);
+        return;
+    }
+    drawPoster(block, null);
 }
 
 async function playTrailer(block) {
     stopTrailer();
     let runId = currentRunId;
-
-    activeButton = block.playButton;
-    activeButton.disabled = true;
-
+    activeBlock = block;
+    block.playButton.disabled = true;
     try {
-        if (!audioCtx) {
-            audioCtx = new AudioContext();
-        }
-        if (audioCtx.state == "suspended") {
-            await audioCtx.resume();
-        }
+        await resumeAudioContext();
         if (runId != currentRunId) {
             return;
         }
-
         if (!block.cachedMedia) {
-            block.cachedMedia = await loadTrailerMedia(block.trailer);
+            block.cachedMedia = await loadTrailerMedia(block);
         }
         if (runId != currentRunId) {
             return;
         }
-
         await startTrailer(block, runId);
-
         if (runId == currentRunId) {
             stopTrailer();
         }
-    } catch (err) {
+    }
+    catch (err) {
         if (runId == currentRunId) {
             stopTrailer();
         }
         console.error(err);
+    }
+}
+
+async function resumeAudioContext() {
+    if (!audioCtx) {
+        audioCtx = new AudioContext();
+    }
+    if (audioCtx.state == "suspended") {
+        await audioCtx.resume();
     }
 }
 
@@ -72,68 +122,84 @@ async function startTrailer(block, runId) {
     activeVideos = videos;
     let totalDurationSec = (activeVideos.length * DEFAULT_CLIP_MS) / 1000;
     activeAudioNodes = startAudio(block.cachedMedia, totalDurationSec);
-    await playAllClips(block.ctx, activeVideos, block.trailer.colorCorrection, runId);
+    await playAllClips(block, activeVideos, runId);
 }
 
 function stopTrailer() {
     currentRunId++;
+    cancelCurrentAnimation();
+    stopAudio();
+    releaseVideos(activeVideos);
+    activeVideos = [];
+    resetActiveBlock();
+}
 
+function cancelCurrentAnimation() {
     if (animationId != null) {
         cancelAnimationFrame(animationId);
         animationId = null;
     }
-
     if (resolveCurrentClip) {
         resolveCurrentClip();
         resolveCurrentClip = null;
     }
+}
 
+function stopAudio() {
     for (let source of activeAudioNodes) {
         source.stop();
     }
     activeAudioNodes = [];
+}
 
-    releaseVideos(activeVideos);
-    activeVideos = [];
-
-    if (activeButton) {
-        activeButton.disabled = false;
-        activeButton = null;
+function resetActiveBlock() {
+    if (!activeBlock) {
+        return;
     }
+    let block = activeBlock;
+    activeBlock = null;
+    block.playButton.disabled = false;
+    block.ctx.clearRect(0, 0, block.canvas.width, block.canvas.height);
+    showPoster(block);
 }
 
 function buildAssetUrl(folder, fileName) {
     return `/assets/${folder}/${encodeURIComponent(fileName)}`;
 }
 
-async function loadTrailerMedia(trailer) {
-    let clipPromises = [];
-    for (let clip of trailer.clips) {
-        clipPromises.push(loadClipBlob(clip));
-    }
-
-    let musicPromise = Promise.resolve(null);
-    if (trailer.music) {
-        let musicUrl = buildAssetUrl("music", trailer.music);
-        musicPromise = loadAudioBuffer(musicUrl);
-    }
-
+async function loadTrailerMedia(block) {
+    let trailer = block.trailer;
+    let clipPromises = createClipPromises(block);
+    let musicUrl = buildAssetUrl("music", trailer.music);
+    let musicPromise = loadAudioBuffer(musicUrl);
     let sfxPromises = [];
     for (let sound of trailer.sounds) {
         sfxPromises.push(loadSfx(sound));
     }
-
     let results = await Promise.all([
         Promise.all(clipPromises),
         musicPromise,
         Promise.all(sfxPromises)
     ]);
-
     return {
         clipBlobs: results[0],
         musicBuffer: results[1],
         sfxBuffers: results[2]
     };
+}
+
+function createClipPromises(block) {
+    let clips = block.trailer.clips;
+    let clipPromises = [];
+    for (let i = 0; i < clips.length; i++) {
+        if (i == 0 && block.firstClipPromise) {
+            clipPromises.push(block.firstClipPromise);
+        }
+        else {
+            clipPromises.push(loadClipBlob(clips[i]));
+        }
+    }
+    return clipPromises;
 }
 
 async function loadClipBlob(clip) {
@@ -168,7 +234,8 @@ async function loadAudioBuffer(url) {
         }
         let arrayBuffer = await response.arrayBuffer();
         return await audioCtx.decodeAudioData(arrayBuffer);
-    } catch {
+    }
+    catch {
         return null;
     }
 }
@@ -193,24 +260,20 @@ async function createSingleVideo(clip) {
 
 function createVideoFromBlob(blob, url) {
     let objectUrl = URL.createObjectURL(blob);
-
     return new Promise((resolve, reject) => {
         let video = document.createElement("video");
         video.muted = true;
         video.playsInline = true;
         video.loop = true;
         video.preload = "auto";
-
         video.onloadeddata = () => {
             resolve({ video: video, objectUrl: objectUrl });
         };
-
         video.onerror = () => {
-            let code = video.error ? video.error.code : undefined;
+            let code = video.error.code;
             URL.revokeObjectURL(objectUrl);
             reject(new Error(`(code=${code}): ${url}`));
         };
-
         video.src = objectUrl;
         video.load();
     });
@@ -229,47 +292,37 @@ function startAudio(media, totalDurationSec) {
     let startTime = audioCtx.currentTime;
     let endTime = startTime + totalDurationSec;
     let sources = [];
-
-    if (media.musicBuffer) {
-        let source = audioCtx.createBufferSource();
-        source.buffer = media.musicBuffer;
-        updateSource(source, audioCtx.destination, startTime, endTime);
-        sources.push(source);
-    }
-
+    sources.push(createAudioSource(media.musicBuffer, startTime, endTime));
     for (let sfx of media.sfxBuffers) {
         if (!sfx.buffer || sfx.startedAt >= totalDurationSec) {
             continue;
         }
-
-        let offset = Math.max(0, sfx.startedAt);
-        let source = audioCtx.createBufferSource();
-        source.buffer = sfx.buffer;
-        updateSource(source, audioCtx.destination, startTime + offset, endTime);
-        sources.push(source);
+        sources.push(createAudioSource(sfx.buffer, startTime + sfx.startedAt, endTime));
     }
-
     return sources;
 }
 
-function updateSource(source, destination, startTime, endTime) {
-    source.connect(destination);
+function createAudioSource(buffer, startTime, endTime) {
+    let source = audioCtx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audioCtx.destination);
     source.start(startTime);
     source.stop(endTime);
+    return source;
 }
 
-async function playAllClips(ctx, videos, colorCorrection, runId) {
+async function playAllClips(block, videos, runId) {
     for (let i = 0; i < videos.length; i++) {
         if (runId != currentRunId) {
             return;
         }
-        await playSingleClip(ctx, videos, i, colorCorrection, runId);
+        await playSingleClip(block, videos, i, runId);
     }
 }
 
-async function playSingleClip(ctx, videos, index, colorCorrection, runId) {
-    let clip = videos[index];
-    let video = clip.video;
+async function playSingleClip(block, videos, index, runId) {
+    let video = videos[index].video;
+    let clipStartMs = index * DEFAULT_CLIP_MS;
     video.currentTime = 0;
     await video.play();
     if (runId != currentRunId) {
@@ -280,17 +333,18 @@ async function playSingleClip(ctx, videos, index, colorCorrection, runId) {
         let startTime = performance.now();
         const render = (now) => {
             let elapsed = now - startTime;
+            let totalElapsed = clipStartMs + elapsed;
             let transition = mapTransition(videos, index, elapsed);
-            drawFrame(ctx, video, colorCorrection, transition);
-
+            drawFrame(block.ctx, video, block.trailer.colorCorrection, transition, block.title, totalElapsed, block.trailer.font);
             if (elapsed < DEFAULT_CLIP_MS) {
                 animationId = requestAnimationFrame(render);
-            } else {
+            }
+            else {
                 video.pause();
                 resolveCurrentClip = null;
                 resolve();
             }
-        }
+        };
         animationId = requestAnimationFrame(render);
     });
 }
@@ -298,21 +352,22 @@ async function playSingleClip(ctx, videos, index, colorCorrection, runId) {
 function mapTransition(videos, index, elapsed) {
     let remaining = DEFAULT_CLIP_MS - elapsed;
     if (index > 0 && elapsed < TRANSITION_MS) {
-        let type = videos[index - 1].transition;
-        if (type && type != "cut") {
-            return { type: type, intensity: 1 - elapsed / TRANSITION_MS };
-        }
+        return createTransition(videos[index - 1].transition, elapsed);
     }
     if (index < videos.length - 1 && remaining < TRANSITION_MS) {
-        let type = videos[index].transition;
-        if (type && type != "cut") {
-            return { type: type, intensity: 1 - remaining / TRANSITION_MS };
-        }
+        return createTransition(videos[index].transition, remaining);
     }
     return null;
 }
 
-function drawFrame(ctx, video, colorCorrection, transition) {
+function createTransition(type, elapsedInWindow) {
+    if (type && type != "cut") {
+        return { type: type, intensity: 1 - elapsedInWindow / TRANSITION_MS };
+    }
+    return null;
+}
+
+function drawFrame(ctx, video, colorCorrection, transition, title, totalElapsed, font) {
     let width = ctx.canvas.width;
     let height = ctx.canvas.height;
     ctx.save();
@@ -320,6 +375,7 @@ function drawFrame(ctx, video, colorCorrection, transition) {
     setInTransition(ctx, transition, colorCorrection);
     ctx.drawImage(video, 0, 0, width, height);
     setOutTransition(ctx, transition, width, height);
+    drawTitleOverlay(ctx, title, totalElapsed, width, height, font);
     ctx.restore();
 }
 
@@ -339,4 +395,44 @@ function setOutTransition(ctx, transition, width, height) {
         ctx.fillStyle = `rgba(${color}, ${transition.intensity})`;
         ctx.fillRect(0, 0, width, height);
     }
+}
+
+function drawTitleOverlay(ctx, title, totalElapsed, width, height, font) {
+    let progress = Math.max(0, Math.min(1, totalElapsed / TITLE_OVERLAY_MS));
+    let eased = 1 - Math.pow(1 - progress, 2);
+    let alpha = getTitleAlpha(progress);
+    let scale = 0.85 + 0.35 * eased;
+    drawTitleText(ctx, title, width, height, scale, alpha, font);
+}
+
+function getTitleAlpha(progress) {
+    if (progress < 0.15) {
+        return progress / 0.15;
+    }
+    if (progress > 0.75) {
+        return 1 - (progress - 0.75) / 0.25;
+    }
+    return 1;
+}
+
+function drawTitleText(ctx, text, width, height, scale, alpha, font) {
+    ctx.save();
+    ctx.filter = "none";
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    let baseFontSize = Math.round(height * 0.14);
+    ctx.font = `700 ${baseFontSize}px "${font}", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    let measured = ctx.measureText(text).width;
+    let fitScale = Math.min(1, (width * 0.72) / measured);
+    ctx.translate(width / 2, height / 2);
+    ctx.scale(fitScale * scale, fitScale * scale);
+    ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+    ctx.shadowBlur = baseFontSize * 0.25;
+    ctx.lineWidth = baseFontSize * 0.08;
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
 }

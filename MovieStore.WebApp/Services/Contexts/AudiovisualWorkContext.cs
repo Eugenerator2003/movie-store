@@ -25,5 +25,18 @@
                 SingleWorkContext.TrailerContext.Locale = value;
             }
         }
+
+        public override FakerWordService? WordService
+        {
+            get => base.WordService;
+            set
+            {
+                base.WordService = value;
+                SingleWorkContext.WordService = value;
+                SummaryContext.WordService = value;
+                SeriesContext.WordService = value;
+                SingleWorkContext.TrailerContext.WordService = value;
+            }
+        }
     }
 }

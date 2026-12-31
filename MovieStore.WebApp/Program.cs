@@ -1,6 +1,7 @@
 using MovieStore.WebApp.Localization;
 using MovieStore.WebApp.Services;
 using MovieStore.WebApp.Services.Contexts;
+using MovieStore.WebApp.Services.Datasets;
 using MovieStore.WebApp.Services.Generators;
 using MovieStore.WebApp.Services.TrailerResources;
 using My.Extensions.Localization.Json;
@@ -29,6 +30,8 @@ namespace MovieStore.WebApp
             builder.Services.AddSingleton<StaticSfxProvider>();
             builder.Services.AddSingleton<StaticMusicProvider>();
             builder.Services.AddSingleton<StaticClipsProvider>();
+            builder.Services.AddSingleton<FrenchWordsDataset>();
+            builder.Services.AddSingleton<FakerWordService>();
 
             var app = builder.Build();
 

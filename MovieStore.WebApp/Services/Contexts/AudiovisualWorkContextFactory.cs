@@ -53,11 +53,17 @@ namespace MovieStore.WebApp.Services.Contexts
 
         private readonly StaticClipsProvider clipsProvider;
 
-        public AudiovisualWorkContextFactory(StaticSfxProvider sfxProvider, StaticMusicProvider musicProvider, StaticClipsProvider clipsProvider)
+        private readonly FakerWordService fakerWordService;
+
+        public AudiovisualWorkContextFactory(StaticSfxProvider sfxProvider, 
+                                             StaticMusicProvider musicProvider, 
+                                             StaticClipsProvider clipsProvider, 
+                                             FakerWordService fakerWordService)
         {
             this.sfxProvider = sfxProvider;
             this.musicProvider = musicProvider;
             this.clipsProvider = clipsProvider;
+            this.fakerWordService = fakerWordService;
         }
 
         public AudiovisualWorkContext Create(string locale, float reviews, float likes)
@@ -65,6 +71,7 @@ namespace MovieStore.WebApp.Services.Contexts
             var context = new AudiovisualWorkContext()
             {
                 Locale = locale,
+                WordService = fakerWordService,
             };
             SetupSingleWorkContext(context.SingleWorkContext, reviews, likes);
             SetupTrailerGeneratorContext(context.SingleWorkContext.TrailerContext);

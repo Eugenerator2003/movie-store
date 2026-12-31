@@ -23,7 +23,8 @@ namespace MovieStore.WebApp.Services.Generators
                 Locale = context.Locale,
                 SeriesContext = context.SeriesContext,
                 YearContext = context.YearContext,
-                WorkContext = context.SingleWorkContext
+                WorkContext = context.SingleWorkContext,
+                WordService = context.WordService,
             });
         }
 

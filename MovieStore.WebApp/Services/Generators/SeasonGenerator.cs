@@ -11,6 +11,7 @@ namespace MovieStore.WebApp.Services.Generators
 
         public SeasonGenerator(SeasonContext context,  int seed = 1) : base(context, seed)
         {
+            ArgumentNullException.ThrowIfNull(context.WordService);
             this.context = context;
             workGenerator = new SingleWorkInformationGenerator(context.WorkContext);
         }
@@ -34,7 +35,7 @@ namespace MovieStore.WebApp.Services.Generators
             {
                 episodes[i] = new Episode()
                 {
-                    Title = faker.GetTitle(context.SeriesContext.TitleWordsMin, context.SeriesContext.TitleWordsMax),
+                    Title = context.WordService!.GetWords(faker, context.SeriesContext.TitleWordsMin, context.SeriesContext.TitleWordsMax),
                     Information = workGenerator.Next()
                 };
             }

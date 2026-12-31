@@ -9,6 +9,7 @@ namespace MovieStore.WebApp.Services.Generators
 
         public SummaryGenerator(SummaryContext context, int seed = 1) : base(context, seed)
         {
+            ArgumentNullException.ThrowIfNull(context.WordService);
             this.context = context;
         }
 
@@ -20,7 +21,7 @@ namespace MovieStore.WebApp.Services.Generators
                 Country = faker.Address.Country(),
                 Genre = faker.Random.ArrayElement(Enum.GetValues<Genre>()),
                 Rating = faker.Random.ArrayElement(context.Ratings),
-                Title = faker.GetTitle(context.TitleWordsMin, context.TitleWordsMax)
+                Title = context.WordService!.GetWords(faker, context.TitleWordsMin, context.TitleWordsMax)
             };
             return summary;
         }

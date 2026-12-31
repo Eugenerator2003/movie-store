@@ -11,8 +11,14 @@ namespace MovieStore.WebApp.Services.Generators
 
         public SingleWorkInformationGenerator(SingleWorkContext context, int seed = 1) : base(context, seed)
         {
+            ArgumentNullException.ThrowIfNull(context.WordService);
             this.context = context;
-            reviewsGenerator = new ReviewGenerator(context.Locale);
+            var reviewContext = new ReviewContext()
+            {
+                Locale = context.Locale,
+                WordService = context.WordService,
+            };
+            reviewsGenerator = new ReviewGenerator(reviewContext);
             trailerGenerator = new TrailerGenerator(context.TrailerContext);
         }
 

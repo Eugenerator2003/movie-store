@@ -17,7 +17,19 @@
 
         <div class="col">
             <label asp-for="Seed" class="form-label"></label>
-            <input asp-for="Seed" class="form-control" />
+            <div class="input-group">
+                <input asp-for="Seed" class="form-control" />
+                <button type="button" id="randomSeedBtn" class="btn btn-outline-secondary d-flex align-items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                        <rect x="1.5" y="1.5" width="13" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5" fill="none" />
+                        <circle cx="5" cy="5" r="1.2" />
+                        <circle cx="11" cy="5" r="1.2" />
+                        <circle cx="8" cy="8" r="1.2" />
+                        <circle cx="5" cy="11" r="1.2" />
+                        <circle cx="11" cy="11" r="1.2" />
+                    </svg>
+                </button>
+            </div>
             <span asp-validation-for="Seed" class="text-danger"></span>
         </div>
 

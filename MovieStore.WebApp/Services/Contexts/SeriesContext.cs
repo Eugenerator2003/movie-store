@@ -8,7 +8,7 @@
 
         public int EpisodesMin { get; set; } = 2;
 
-        public int EpisodesMax { get; set; } = 60;
+        public int EpisodesMax { get; set; } = 10;
 
         public int TitleWordsMin { get; set; } = 1;
 

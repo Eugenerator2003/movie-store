@@ -22,5 +22,8 @@
   "Anime": "Anime",
   "Documentary": "Documentaire",
   "Biography": "Biographie",
-  "Western": "Western"
+  "Western": "Western",
+  "MovieStore": "Boutique de films",
+  "DownloadZip": "Télécharger en tant qu'archive ZIP",
+  "WatchTrailer": "Regarder une bande-annonce"
 }

@@ -22,7 +22,7 @@
                             <div data-bs-toggle="collapse" data-bs-target="#@(i)-@(j)-@(Model.Index)" role="button" class="">@episode.Title</div>
                             <div id="@(i)-@(j)-@(Model.Index)" class="collapse">
                                 <div class="d-flex flex-column p-2">
-                                    <div class="">
+                                    <div class="p-2">
                                         <partial name="TrailerBlock" model="new TrailerViewModel()
                                                  {
                                                      Title = getTitle(Model.SeriesTitle, i + 1, j + 1, episode.Title),

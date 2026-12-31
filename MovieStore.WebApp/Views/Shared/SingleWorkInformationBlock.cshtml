@@ -6,19 +6,19 @@
 
 
 <div class="production-information table-information-block">
-    <div class="text-secondary"><span class="fw-bolder">@Localizer["Director"]:</span> @Model.Information.Director</div>
-    <div class="text-secondary"><span class="fw-bolder">@Localizer["Stars"]:</span> @string.Join(", ", Model.Information.Actors)</div>
+    <div class="text-secondary"><span class="text-primary fw-bolder">@Localizer["Director"]:</span> @Model.Information.Director</div>
+    <div class="text-secondary"><span class="text-primary fw-bolder">@Localizer["Stars"]:</span> @string.Join(", ", Model.Information.Actors)</div>
 </div>
 <div class="reviews-information table-information-block">
     @if (isGallery) {
-    <h5 data-bs-toggle="collapse" data-bs-target="#communityCollapse-@(Model.Index)" role="button" class="fw-bold mb-1">@Localizer["Likes"]: @Model.Information.Likes</h5>
+    <h5 data-bs-toggle="collapse" data-bs-target="#communityCollapse-@(Model.Index)" role="button" class="fw-bold mb-1 text-primary">@Localizer["Likes"]: @Model.Information.Likes</h5>
     }
     else
     {
-        <h5 role="button" class="fw-bold mb-1">@Localizer["Likes"]: @Model.Information.Likes</h5>
+        <h5 role="button" class="fw-bold mb-1 text-primary">@Localizer["Likes"]: @Model.Information.Likes</h5>
     }
     <div id="communityCollapse-@(Model.Index)" class="@(isGallery ? "collapse" : "")">
-        <h5 class="fw-bold mb-1">@Localizer["Reviews"]</h5>
+        <h5 class="fw-bold mb-1 text-primary">@Localizer["Reviews"]</h5>
         <div class="reviews">
             @foreach (var r in Model.Information.Reviews)
             {

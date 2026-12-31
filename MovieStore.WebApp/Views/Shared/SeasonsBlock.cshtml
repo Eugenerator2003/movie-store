@@ -1,7 +1,7 @@
 ﻿@model SeasonsViewModel
 @inject IStringLocalizer<LocalizationResource> Localizer
 
-<div class="p-3">
+<div class="p-2 border-top">
     <h4 data-bs-toggle="collapse" data-bs-target="#seasons-@(Model.Index)" role="button">@Localizer["Seasons"]</h4>
     <div id="seasons-@(Model.Index)" class="collapse">
         @for (int i = 0; i < Model.Seasons.Length; i++)
@@ -12,26 +12,28 @@
                     @for (int j = 0; j < Model.Seasons[i].Episodes.Length; j++)
                     {
                         var episode = @Model.Seasons[i].Episodes[j];
-                        <div data-bs-toggle="collapse" data-bs-target="#@(i)-@(j)-@(Model.Index)" role="button" class="">@episode.Title</div>
-                        <div id="@(i)-@(j)-@(Model.Index)" class="collapse">
-                            <div class="d-flex flex-column p-2">
-                                <div class="">
-                                    <partial name="TrailerBlock" model="new TrailerViewModel()
-                                             {
-                                                 Title = episode.Title,
-                                                 Trailer = episode.Information.Trailer,
-                                                 Index = string.Join('-', Model.Index, i.ToString(), j.ToString())
-                                             }" />
+                        <div class="episode">
+                            <div data-bs-toggle="collapse" data-bs-target="#@(i)-@(j)-@(Model.Index)" role="button" class="">@episode.Title</div>
+                            <div id="@(i)-@(j)-@(Model.Index)" class="collapse">
+                                <div class="d-flex flex-column p-2">
+                                    <div class="">
+                                        <partial name="TrailerBlock" model="new TrailerViewModel()
+                                                 {
+                                                     Title = episode.Title,
+                                                     Trailer = episode.Information.Trailer,
+                                                     Index = string.Join('-', Model.Index, i.ToString(), j.ToString())
+                                                 }" />
 </div>
-                                <div class="">
-                                    @{
-                                        var singleViewModel = new SingleWorkInformationViewModel()
-                                        {
-                                            Index = string.Join('-', Model.Index.ToString(), i.ToString(), j.ToString()),
-                                            Information = Model.Seasons[i].Episodes[j].Information
-                                        };
-                                    }
-                                    <partial name="SingleWorkInformationBlock" model="singleViewModel"></partial>
+                                    <div class="">
+                                        @{
+                                            var singleViewModel = new SingleWorkInformationViewModel()
+                                            {
+                                                Index = string.Join('-', Model.Index.ToString(), i.ToString(), j.ToString()),
+                                                Information = Model.Seasons[i].Episodes[j].Information
+                                            };
+                                        }
+                                        <partial name="SingleWorkInformationBlock" model="singleViewModel"></partial>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

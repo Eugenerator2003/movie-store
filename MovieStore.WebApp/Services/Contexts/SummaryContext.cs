@@ -6,6 +6,6 @@
 
         public int TitleWordsMin { get; set; } = 1;
 
-        public int TitleWordsMax { get; set; } = 10;
+        public int TitleWordsMax { get; set; } = 5;
     }
 }

@@ -14,8 +14,8 @@
                         var episode = @Model.Seasons[i].Episodes[j];
                         <div data-bs-toggle="collapse" data-bs-target="#@(i)-@(j)-@(Model.Index)" role="button" class="">@episode.Title</div>
                         <div id="@(i)-@(j)-@(Model.Index)" class="collapse">
-                            <div class="d-flex flex-row p-2">
-                                <div class="table-movie-trailer">
+                            <div class="d-flex flex-column p-2">
+                                <div class="">
                                     <partial name="TrailerBlock" model="new TrailerViewModel()
                                              {
                                                  Title = episode.Title,
@@ -23,7 +23,7 @@
                                                  Index = string.Join('-', Model.Index, i.ToString(), j.ToString())
                                              }" />
 </div>
-                                <div class="table-movie-information">
+                                <div class="">
                                     @{
                                         var singleViewModel = new SingleWorkInformationViewModel()
                                         {

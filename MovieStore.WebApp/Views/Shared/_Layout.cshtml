@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@inject IStringLocalizer<LocalizationResource> Localizer
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -10,10 +12,18 @@
     <link rel="stylesheet" href="~/MovieStore.WebApp.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header id="header">
+    <header id="header" class="sticky-top">
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="d-flex justify-content-center w-100">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Movie Store</a>
+            <div class="row align-items-center w-100 g-0">
+                <div class="col"></div>
+                <div class="col-auto">
+                    <a class="navbar-brand m-0" asp-area="" asp-controller="Home" asp-action="Index">
+                        @Localizer["MovieStore"]
+                    </a>
+                </div>
+                <div class="col text-end" style="padding-right: 1rem;">
+                    <a class="btn btn-primary">@Localizer["DownloadZip"]</a>
+                </div>
             </div>
         </nav>
     </header>

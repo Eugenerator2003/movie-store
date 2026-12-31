@@ -2,6 +2,7 @@ using MovieStore.WebApp.Localization;
 using MovieStore.WebApp.Services;
 using MovieStore.WebApp.Services.Contexts;
 using MovieStore.WebApp.Services.Generators;
+using MovieStore.WebApp.Services.TrailerResources;
 using My.Extensions.Localization.Json;
 
 namespace MovieStore.WebApp
@@ -24,6 +25,10 @@ namespace MovieStore.WebApp
                     options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(LocalizationResource));
                 }); ;
             builder.Services.AddScoped<MovieService>();
+            builder.Services.AddSingleton<AudiovisualWorkContextFactory>();
+            builder.Services.AddSingleton<StaticSfxProvider>();
+            builder.Services.AddSingleton<StaticMusicProvider>();
+            builder.Services.AddSingleton<StaticClipsProvider>();
 
             var app = builder.Build();
 

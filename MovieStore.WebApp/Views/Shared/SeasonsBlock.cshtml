@@ -11,11 +11,18 @@
                 <div id="@(i)-@(Model.Index)" class="episodes collapse">
                     @for (int j = 0; j < Model.Seasons[i].Episodes.Length; j++)
                     {
-                        <div data-bs-toggle="collapse" data-bs-target="#@(i)-@(j)-@(Model.Index)" role="button" class="">@Model.Seasons[i].Episodes[j].Title</div>
+                        var episode = @Model.Seasons[i].Episodes[j];
+                        <div data-bs-toggle="collapse" data-bs-target="#@(i)-@(j)-@(Model.Index)" role="button" class="">@episode.Title</div>
                         <div id="@(i)-@(j)-@(Model.Index)" class="collapse">
                             <div class="d-flex flex-row p-2">
                                 <div class="table-movie-trailer">
-                                </div>
+                                    <partial name="TrailerBlock" model="new TrailerViewModel()
+                                             {
+                                                 Title = episode.Title,
+                                                 Trailer = episode.Information.Trailer,
+                                                 Index = string.Join('-', Model.Index, i.ToString(), j.ToString())
+                                             }" />
+</div>
                                 <div class="table-movie-information">
                                     @{
                                         var singleViewModel = new SingleWorkInformationViewModel()

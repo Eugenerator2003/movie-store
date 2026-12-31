@@ -1,0 +1,15 @@
+﻿@model TrailerViewModel
+@inject IStringLocalizer<LocalizationResource> Localizer
+
+<div id="trailer-block-@(Model.Index)" class="trailer-block">
+    <canvas></canvas>
+    <button type="button" class="btn btn-primary" disabled>@Localizer["WatchTrailer"]</button>
+
+    <script type="application/json">@Html.Raw(Json.Serialize(Model.Trailer))</script>
+</div>
+
+<script type="module">
+    import { initBlock } from '@Url.Content("~/js/trailer.js")';
+    const block = document.getElementById("trailer-block-@(Model.Index)");
+    initBlock(block);
+</script>

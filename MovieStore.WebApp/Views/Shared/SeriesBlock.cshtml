@@ -1,7 +1,25 @@
 ﻿@model Series
 
+@{
+    var trailer = Model.Seasons[0].Episodes[0].Information.Trailer;
+    var index = string.Join('-', Model.Index, 0.ToString(), 0.ToString() + "-series-preview");
+    var trailerViewModel = new TrailerViewModel()
+    {
+        Title = Model.Summary.Title,
+        Trailer = trailer,
+        Index = index
+    };
+    var seasonsViewModel = new SeasonsViewModel()
+    {
+        Index = Model.Index,
+        Seasons = Model.Seasons
+    };
+}
+
 <div class="d-flex flex-row p-2">
     <div class="table-movie-trailer">
+        <partial name="TrailerBlock"
+                 model="trailerViewModel" />
     </div>
     <div class="table-movie-information">
         <div class="common-information table-information-block">
@@ -10,4 +28,4 @@
         </div>
     </div>
 </div>
-<partial name="SeasonsBlock" model="new SeasonsViewModel() { Index = Model.Index, Seasons = Model.Seasons }"></partial>
+<partial name="SeasonsBlock" model="seasonsViewModel"></partial>

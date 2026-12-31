@@ -1,64 +1,214 @@
-﻿const CONFIG = {
-    width: 640,
-    height: 360,
-    defaultClipMs: 3000,
-    transitionMs: 350,
-    letterboxHeight: 34
-};
+﻿const DEFAULT_CLIP_MS = 3000;
+const TRANSITION_MS = 350;
 
-const rand = (min, max) => min + Math.random() * (max - min);
+let audioCtx = null;
+let currentRunId = 0;
+let animationId = null;
+let resolveCurrentClip = null;
+let activeVideos = [];
+let activeAudioNodes = [];
+let activeButton = null;
 
-let sharedAudioCtx = null;
-let stopCurrentTrailer = null;
+export function initBlock(root) {
+    let canvas = root.querySelector("canvas");
+    let jsonScript = root.querySelector('script[type="application/json"]');
+    let block = {
+        ctx: canvas.getContext("2d"),
+        playButton: root.querySelector("button"),
+        trailer: JSON.parse(jsonScript.textContent),
+        cachedMedia: null
+    };
 
-function getAudioContext() {
-    sharedAudioCtx ??= new AudioContext();
-    return sharedAudioCtx;
+    block.playButton.disabled = false;
+    block.playButton.addEventListener("click", () => {
+        playTrailer(block);
+    });
+}
+
+async function playTrailer(block) {
+    stopTrailer();
+    let runId = currentRunId;
+
+    activeButton = block.playButton;
+    activeButton.disabled = true;
+
+    try {
+        if (!audioCtx) {
+            audioCtx = new AudioContext();
+        }
+        if (audioCtx.state == "suspended") {
+            await audioCtx.resume();
+        }
+        if (runId != currentRunId) {
+            return;
+        }
+
+        if (!block.cachedMedia) {
+            block.cachedMedia = await loadTrailerMedia(block.trailer);
+        }
+        if (runId != currentRunId) {
+            return;
+        }
+
+        await startTrailer(block, runId);
+
+        if (runId == currentRunId) {
+            stopTrailer();
+        }
+    } catch (err) {
+        if (runId == currentRunId) {
+            stopTrailer();
+        }
+        console.error(err);
+    }
+}
+
+async function startTrailer(block, runId) {
+    let videos = await createVideos(block.cachedMedia.clipBlobs);
+    if (runId != currentRunId) {
+        releaseVideos(videos);
+        return;
+    }
+    activeVideos = videos;
+    let totalDurationSec = (activeVideos.length * DEFAULT_CLIP_MS) / 1000;
+    activeAudioNodes = startAudio(block.cachedMedia, totalDurationSec);
+    await playAllClips(block.ctx, activeVideos, block.trailer.colorCorrection, runId);
+}
+
+function stopTrailer() {
+    currentRunId++;
+
+    if (animationId != null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+    }
+
+    if (resolveCurrentClip) {
+        resolveCurrentClip();
+        resolveCurrentClip = null;
+    }
+
+    for (let source of activeAudioNodes) {
+        source.stop();
+    }
+    activeAudioNodes = [];
+
+    releaseVideos(activeVideos);
+    activeVideos = [];
+
+    if (activeButton) {
+        activeButton.disabled = false;
+        activeButton = null;
+    }
 }
 
 function buildAssetUrl(folder, fileName) {
     return `/assets/${folder}/${encodeURIComponent(fileName)}`;
 }
 
-function readTrailerConfig(dataScript) {
-    const raw = JSON.parse(dataScript.textContent);
+async function loadTrailerMedia(trailer) {
+    let clipPromises = [];
+    for (let clip of trailer.clips) {
+        clipPromises.push(loadClipBlob(clip));
+    }
+
+    let musicPromise = Promise.resolve(null);
+    if (trailer.music) {
+        let musicUrl = buildAssetUrl("music", trailer.music);
+        musicPromise = loadAudioBuffer(musicUrl);
+    }
+
+    let sfxPromises = [];
+    for (let sound of trailer.sounds) {
+        sfxPromises.push(loadSfx(sound));
+    }
+
+    let results = await Promise.all([
+        Promise.all(clipPromises),
+        musicPromise,
+        Promise.all(sfxPromises)
+    ]);
+
     return {
-        clips: (raw.clips ?? []).map(c => ({
-            name: c.name,
-            transition: c.transition ?? 'cut',
-            startScale: Number(c.startScale ?? rand(1.0, 1.12)),
-            endScale: Number(c.endScale ?? rand(1.14, 1.32))
-        })),
-        colorCorrection: raw.colorCorrection ?? 'none',
-        music: raw.music ?? '',
-        sounds: (raw.sounds ?? []).map(s => ({
-            name: s.name,
-            startedAt: Number(s.startedAt ?? 0)
-        }))
+        clipBlobs: results[0],
+        musicBuffer: results[1],
+        sfxBuffers: results[2]
     };
 }
 
-async function fetchVideoBlob(url) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
-    return res.blob();
+async function loadClipBlob(clip) {
+    let url = buildAssetUrl("clips", clip.name);
+    let response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${url}`);
+    }
+    let blob = await response.blob();
+    return {
+        name: clip.name,
+        transition: clip.transition,
+        url: url,
+        blob: blob
+    };
+}
+
+async function loadSfx(sound) {
+    let url = buildAssetUrl("sfx", sound.name);
+    let buffer = await loadAudioBuffer(url);
+    return {
+        startedAt: sound.startedAt,
+        buffer: buffer
+    };
+}
+
+async function loadAudioBuffer(url) {
+    try {
+        let response = await fetch(url);
+        if (!response.ok) {
+            return null;
+        }
+        let arrayBuffer = await response.arrayBuffer();
+        return await audioCtx.decodeAudioData(arrayBuffer);
+    } catch {
+        return null;
+    }
+}
+
+async function createVideos(clipBlobs) {
+    let promises = [];
+    for (let clip of clipBlobs) {
+        promises.push(createSingleVideo(clip));
+    }
+    return await Promise.all(promises);
+}
+
+async function createSingleVideo(clip) {
+    let media = await createVideoFromBlob(clip.blob, clip.url);
+    return {
+        name: clip.name,
+        transition: clip.transition,
+        video: media.video,
+        objectUrl: media.objectUrl
+    };
 }
 
 function createVideoFromBlob(blob, url) {
-    const objectUrl = URL.createObjectURL(blob);
+    let objectUrl = URL.createObjectURL(blob);
 
     return new Promise((resolve, reject) => {
-        const video = document.createElement('video');
+        let video = document.createElement("video");
         video.muted = true;
         video.playsInline = true;
         video.loop = true;
-        video.preload = 'auto';
+        video.preload = "auto";
 
-        video.onloadeddata = () => resolve({ video, objectUrl });
+        video.onloadeddata = () => {
+            resolve({ video: video, objectUrl: objectUrl });
+        };
+
         video.onerror = () => {
-            const code = video.error?.code;
+            let code = video.error ? video.error.code : undefined;
             URL.revokeObjectURL(objectUrl);
-            reject(new Error(`Ошибка декодирования (code=${code}): ${url}`));
+            reject(new Error(`(code=${code}): ${url}`));
         };
 
         video.src = objectUrl;
@@ -66,272 +216,127 @@ function createVideoFromBlob(blob, url) {
     });
 }
 
-function releaseVideo({ video, objectUrl }) {
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-    URL.revokeObjectURL(objectUrl);
-}
-
-async function loadAudioBuffer(audioCtx, url) {
-    try {
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const arrayBuffer = await res.arrayBuffer();
-        return await audioCtx.decodeAudioData(arrayBuffer);
-    } catch {
-        return null;
+function releaseVideos(videos) {
+    for (let item of videos) {
+        item.video.pause();
+        item.video.removeAttribute("src");
+        item.video.load();
+        URL.revokeObjectURL(item.objectUrl);
     }
 }
 
-async function loadTrailerMedia(audioCtx, trailer) {
-    const [clipBlobs, musicBuffer, sfxBuffers] = await Promise.all([
-        Promise.all(trailer.clips.map(async clip => {
-            const url = buildAssetUrl('clips', clip.name);
-            const blob = await fetchVideoBlob(url);
-            return { ...clip, url, blob };
-        })),
-        trailer.music ? loadAudioBuffer(audioCtx, buildAssetUrl('music', trailer.music)) : null,
-        Promise.all(trailer.sounds.map(async sound => ({
-            startedAt: sound.startedAt,
-            buffer: await loadAudioBuffer(audioCtx, buildAssetUrl('sfx', sound.name))
-        })))
-    ]);
+function startAudio(media, totalDurationSec) {
+    let startTime = audioCtx.currentTime;
+    let endTime = startTime + totalDurationSec;
+    let sources = [];
 
-    return { clipBlobs, musicBuffer, sfxBuffers };
-}
-
-function scheduleAudio(audioCtx, { musicBuffer, sfxBuffers }, totalDurationSec) {
-    const startTime = audioCtx.currentTime;
-    const endTime = startTime + totalDurationSec;
-    const sources = [];
-
-    if (musicBuffer) {
-        const source = audioCtx.createBufferSource();
-        source.buffer = musicBuffer;
-
-        const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(0.45, startTime);
-        gain.gain.setValueAtTime(0.45, Math.max(startTime, endTime - 0.8));
-        gain.gain.linearRampToValueAtTime(0, endTime);
-
-        source.connect(gain).connect(audioCtx.destination);
-        source.start(startTime);
-        source.stop(endTime);
+    if (media.musicBuffer) {
+        let source = audioCtx.createBufferSource();
+        source.buffer = media.musicBuffer;
+        updateSource(source, audioCtx.destination, startTime, endTime);
         sources.push(source);
     }
 
-    for (const sfx of sfxBuffers) {
-        if (!sfx.buffer || sfx.startedAt >= totalDurationSec) continue;
+    for (let sfx of media.sfxBuffers) {
+        if (!sfx.buffer || sfx.startedAt >= totalDurationSec) {
+            continue;
+        }
 
-        const source = audioCtx.createBufferSource();
+        let offset = Math.max(0, sfx.startedAt);
+        let source = audioCtx.createBufferSource();
         source.buffer = sfx.buffer;
-        source.connect(audioCtx.destination);
-        source.start(startTime + Math.max(0, sfx.startedAt));
-        source.stop(endTime);
+        updateSource(source, audioCtx.destination, startTime + offset, endTime);
         sources.push(source);
     }
 
     return sources;
 }
 
-function getTransitionEffect(type, intensity) {
-    if (type === 'black') return { color: '0,0,0', alpha: intensity, blur: 0 };
-    if (type === 'white') return { color: '255,255,255', alpha: intensity, blur: 0 };
-    if (type === 'blur') return { color: null, alpha: 0, blur: intensity * 10 };
-    return null;
+function updateSource(source, destination, startTime, endTime) {
+    source.connect(destination);
+    source.start(startTime);
+    source.stop(endTime);
 }
 
-function drawCinemaOverlay(ctx) {
-    ctx.save();
-    ctx.filter = 'none';
-
-    const grad = ctx.createRadialGradient(
-        CONFIG.width / 2, CONFIG.height / 2, CONFIG.height * 0.3,
-        CONFIG.width / 2, CONFIG.height / 2, CONFIG.width * 0.65
-    );
-    grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0.55)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
-
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, CONFIG.width, CONFIG.letterboxHeight);
-    ctx.fillRect(0, CONFIG.height - CONFIG.letterboxHeight, CONFIG.width, CONFIG.letterboxHeight);
-
-    ctx.restore();
+async function playAllClips(ctx, videos, colorCorrection, runId) {
+    for (let i = 0; i < videos.length; i++) {
+        if (runId != currentRunId) {
+            return;
+        }
+        await playSingleClip(ctx, videos, i, colorCorrection, runId);
+    }
 }
 
-function initStudio(root) {
-    const canvas = root.querySelector('[data-canvas]');
-    const ctx = canvas.getContext('2d');
-    const btnPlay = root.querySelector('[data-btn-play]');
-    const statusEl = root.querySelector('[data-status]');
-    const jsonScript = root.querySelector('[data-trailer-json]');
-
-    const trailer = readTrailerConfig(jsonScript);
-
-    if (!trailer.clips.length) {
-        statusEl.textContent = 'Список клипов пуст.';
+async function playSingleClip(ctx, videos, index, colorCorrection, runId) {
+    let clip = videos[index];
+    let video = clip.video;
+    video.currentTime = 0;
+    await video.play();
+    if (runId != currentRunId) {
         return;
     }
+    return new Promise((resolve) => {
+        resolveCurrentClip = resolve;
+        let startTime = performance.now();
+        const render = (now) => {
+            let elapsed = now - startTime;
+            let transition = mapTransition(videos, index, elapsed);
+            drawFrame(ctx, video, colorCorrection, transition);
 
-    ctx.fillStyle = '#0a0a0c';
-    ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
-    drawCinemaOverlay(ctx);
-    statusEl.textContent = 'Нажмите Play для просмотра.';
-    btnPlay.disabled = false;
-
-    let cachedMedia = null;
-
-    btnPlay.addEventListener('click', async () => {
-        if (stopCurrentTrailer) {
-            stopCurrentTrailer(true);
+            if (elapsed < DEFAULT_CLIP_MS) {
+                animationId = requestAnimationFrame(render);
+            } else {
+                video.pause();
+                resolveCurrentClip = null;
+                resolve();
+            }
         }
-
-        btnPlay.disabled = true;
-        statusEl.textContent = 'Загрузка медиафайлов…';
-
-        let rafId = null;
-        let activeVideos = [];
-        let activeAudioNodes = [];
-        let cancelled = false;
-
-        const stop = (resetStatus = false) => {
-            cancelled = true;
-            if (rafId !== null) cancelAnimationFrame(rafId);
-
-            for (const source of activeAudioNodes) {
-                try {
-                    source.stop();
-                } catch {
-                    // Нода уже могла завершиться естественным образом
-                }
-            }
-
-            activeAudioNodes = [];
-            activeVideos.forEach(releaseVideo);
-            activeVideos = [];
-            btnPlay.disabled = false;
-
-            if (resetStatus) {
-                statusEl.textContent = 'Нажмите Play для просмотра.';
-            }
-
-            if (stopCurrentTrailer === stop) {
-                stopCurrentTrailer = null;
-            }
-        };
-
-        const handleError = (err) => {
-            stop();
-            console.error(err);
-            statusEl.textContent = `Ошибка: ${err.message}`;
-        };
-
-        stopCurrentTrailer = stop;
-
-        try {
-            const audioCtx = getAudioContext();
-            if (audioCtx.state === 'suspended') {
-                await audioCtx.resume();
-            }
-
-            cachedMedia ??= await loadTrailerMedia(audioCtx, trailer);
-            if (cancelled) return;
-
-            activeVideos = await Promise.all(
-                cachedMedia.clipBlobs.map(async clip => {
-                    const media = await createVideoFromBlob(clip.blob, clip.url);
-                    return { ...clip, ...media };
-                })
-            );
-            if (cancelled) {
-                stop();
-                return;
-            }
-
-            statusEl.textContent = 'Воспроизведение трейлера…';
-
-            const totalDurationSec = (activeVideos.length * CONFIG.defaultClipMs) / 1000;
-            activeAudioNodes = scheduleAudio(audioCtx, cachedMedia, totalDurationSec);
-
-            let currentIdx = 0;
-            let prevTransition = 'cut';
-
-            const playClip = async () => {
-                if (cancelled) return;
-
-                if (currentIdx >= activeVideos.length) {
-                    stop();
-                    statusEl.textContent = 'Готово. Можно посмотреть ещё раз.';
-                    return;
-                }
-
-                const clip = activeVideos[currentIdx];
-                const { video } = clip;
-                video.currentTime = 0;
-                await video.play();
-
-                const clipStartTime = performance.now();
-
-                const render = (now) => {
-                    if (cancelled) return;
-
-                    const elapsed = now - clipStartTime;
-                    const progress = Math.min(elapsed / CONFIG.defaultClipMs, 1);
-                    const remaining = CONFIG.defaultClipMs - elapsed;
-
-                    const scale = clip.startScale + (clip.endScale - clip.startScale) * progress;
-                    const drawW = CONFIG.width * scale;
-                    const drawH = CONFIG.height * scale;
-                    const drawX = (CONFIG.width - drawW) / 2;
-                    const drawY = (CONFIG.height - drawH) / 2;
-
-                    let effect = null;
-                    if (currentIdx > 0 && elapsed < CONFIG.transitionMs) {
-                        effect = getTransitionEffect(prevTransition, 1 - elapsed / CONFIG.transitionMs);
-                    } else if (currentIdx < activeVideos.length - 1 && remaining < CONFIG.transitionMs) {
-                        effect = getTransitionEffect(clip.transition, 1 - remaining / CONFIG.transitionMs);
-                    }
-
-                    ctx.save();
-                    ctx.clearRect(0, 0, CONFIG.width, CONFIG.height);
-
-                    const filters = [];
-                    if (trailer.colorCorrection !== 'none') filters.push(trailer.colorCorrection);
-                    if (effect?.blur > 0) filters.push(`blur(${effect.blur.toFixed(1)}px)`);
-                    ctx.filter = filters.length ? filters.join(' ') : 'none';
-
-                    ctx.drawImage(video, drawX, drawY, drawW, drawH);
-
-                    if (effect?.color && effect.alpha > 0) {
-                        ctx.filter = 'none';
-                        ctx.fillStyle = `rgba(${effect.color}, ${effect.alpha})`;
-                        ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
-                    }
-
-                    ctx.restore();
-                    drawCinemaOverlay(ctx);
-
-                    if (progress < 1) {
-                        rafId = requestAnimationFrame(render);
-                    } else {
-                        video.pause();
-                        prevTransition = clip.transition;
-                        currentIdx++;
-                        playClip().catch(handleError);
-                    }
-                };
-
-                rafId = requestAnimationFrame(render);
-            };
-
-            playClip().catch(handleError);
-        } catch (err) {
-            handleError(err);
-        }
+        animationId = requestAnimationFrame(render);
     });
 }
 
-document.querySelectorAll('[data-trailer-studio]').forEach(initStudio);
+function mapTransition(videos, index, elapsed) {
+    let remaining = DEFAULT_CLIP_MS - elapsed;
+    if (index > 0 && elapsed < TRANSITION_MS) {
+        let type = videos[index - 1].transition;
+        if (type && type != "cut") {
+            return { type: type, intensity: 1 - elapsed / TRANSITION_MS };
+        }
+    }
+    if (index < videos.length - 1 && remaining < TRANSITION_MS) {
+        let type = videos[index].transition;
+        if (type && type != "cut") {
+            return { type: type, intensity: 1 - remaining / TRANSITION_MS };
+        }
+    }
+    return null;
+}
+
+function drawFrame(ctx, video, colorCorrection, transition) {
+    let width = ctx.canvas.width;
+    let height = ctx.canvas.height;
+    ctx.save();
+    ctx.clearRect(0, 0, width, height);
+    setInTransition(ctx, transition, colorCorrection);
+    ctx.drawImage(video, 0, 0, width, height);
+    setOutTransition(ctx, transition);
+    ctx.restore();
+}
+
+function setInTransition(ctx, transition, colorCorrection) {
+    let filter = colorCorrection || "none";
+    if (transition && transition.type == "blur") {
+        let blur = `blur(${(transition.intensity * 10).toFixed(1)}px)`;
+        filter = colorCorrection ? `${colorCorrection} ${blur}` : blur;
+    }
+    ctx.filter = filter;
+}
+
+function setOutTransition(ctx, transition) {
+    if (transition && (transition.type == "black" || transition.type == "white")) {
+        let color = transition.type == "black" ? "0, 0, 0" : "255, 255, 255";
+        ctx.filter = "none";
+        ctx.fillStyle = `rgba(${color}, ${transition.intensity})`;
+        ctx.fillRect(0, 0, width, height);
+    }
+}

@@ -72,3 +72,14 @@ body {
 .gallery-block:last-child {
     border-bottom: 0;
 }
+
+.trailer-block{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.trailer-studio > button {
+    max-width: 50%;
+}

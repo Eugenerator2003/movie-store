@@ -8,12 +8,6 @@ namespace MovieStore.WebApp.Services.Generators
 {
     public class TrailerGenerator : BaseGenerator<Trailer>
     {
-        private static string GetRandomElement(Faker faker, string[] items)
-        {
-            var index = faker.Random.Int(0, items.Length - 1);
-            return items[index];
-        }
-
         private readonly TrailerContext context;
 
         private readonly string[] clipSamples;
@@ -49,7 +43,7 @@ namespace MovieStore.WebApp.Services.Generators
                 clips[i] = new Clip()
                 {
                     Name = faker.Random.ArrayElement(clipSamples),
-                    Transition = faker.Random.ArrayElement(musicSamples),
+                    Transition = faker.Random.ArrayElement(context.Transitions),
                 };
             }
             return clips;
@@ -57,12 +51,12 @@ namespace MovieStore.WebApp.Services.Generators
 
         private string GetColorCorrection()
         {
-            return GetRandomElement(faker, context.Filters);
+            return faker.Random.ArrayElement(context.Filters);
         }
 
         private string GetMusic()
         {
-            return GetRandomElement(faker, musicSamples);
+            return faker.Random.ArrayElement(musicSamples);
         }
 
         private Sound[] GetSounds()

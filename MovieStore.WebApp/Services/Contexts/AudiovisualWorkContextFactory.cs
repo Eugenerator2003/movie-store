@@ -63,7 +63,7 @@ namespace MovieStore.WebApp.Services.Contexts
         private void SetupTrailerGeneratorContext(TrailerContext context)
         {
             context.Filters = GetTrailerFilters();
-            context.Transitions = GetTrailerFilters();
+            context.Transitions = GetTransitions();
             context.SfxProvider = sfxProvider;
             context.ClipsProvider = clipsProvider;
             context.MusicProvider = musicProvider;

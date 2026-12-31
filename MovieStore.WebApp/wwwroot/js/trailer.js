@@ -319,7 +319,7 @@ function drawFrame(ctx, video, colorCorrection, transition) {
     ctx.clearRect(0, 0, width, height);
     setInTransition(ctx, transition, colorCorrection);
     ctx.drawImage(video, 0, 0, width, height);
-    setOutTransition(ctx, transition);
+    setOutTransition(ctx, transition, width, height);
     ctx.restore();
 }
 
@@ -332,7 +332,7 @@ function setInTransition(ctx, transition, colorCorrection) {
     ctx.filter = filter;
 }
 
-function setOutTransition(ctx, transition) {
+function setOutTransition(ctx, transition, width, height) {
     if (transition && (transition.type == "black" || transition.type == "white")) {
         let color = transition.type == "black" ? "0, 0, 0" : "255, 255, 255";
         ctx.filter = "none";

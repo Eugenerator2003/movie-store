@@ -6,7 +6,10 @@ namespace MovieStore.WebApp.Services
     {
         public static string GetTitle(this Faker faker, int wordsMin, int wordsMax)
         {
-            return string.Join(" ", faker.Random.WordsArray(wordsMin, wordsMax));
+            var wordCount = faker.Random.Int(wordsMin, wordsMax + 1);
+            var words = faker.Random.WordsArray(wordCount);
+            words[0] = char.ToUpperInvariant(words[0][0]) + words[0].Remove(0, 1);
+            return string.Join(" ", words);
         }
     }
 }
